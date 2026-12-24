@@ -1,0 +1,23 @@
+== A) 正常路径（假 SendInput 立即返回）
+start -> active=True mode=1920x1200@60
+tap -> 200 {"ok":true} in 61.9 ms
+   batch: [('0xc001', 41824, 25963)]
+   batch: [('0xc003', 41824, 25963)]
+   batch: [('0xc005', 41824, 25963)]
+down right -> 200 {"ok":true} in 52.8 ms | _pressed={'left': False, 'right': True}
+up right   -> 200 {"ok":true} in 20.6 ms | _pressed={'left': False, 'right': False}
+== B) SendInput 卡死（模拟系统级阻塞）
+卡死中 move #1 -> 200 {"ok":false,"error":"input busy"} in 336.4 ms (预期 ~300 ms 超时)
+卡死中 move #2 -> 200 {"ok":false,"error":"input busy"} in 12.9 ms (预期 <50ms 立即 busy)
+卡死中 down    -> 200 {"ok":false,"error":"input busy"} in 8.1 ms
+_release_all_pressed (worker 卡死中) 耗时 0.0 ms (预期 <20ms)
+卡死中 start(幂等) -> 200 ok=True active=True in 11.9 ms
+卡死中 stop -> 200 ok=True active=False in 1.40 s
+stop 后 monitors=1 [(0, 0, 1920, 1080)] | screen threads=['screen-input'] | _pressed={'left': False, 'right': False}
+status: active=False viewers=0 capturing=False error=None
+== C) 解除阻塞后自动复位并恢复可用
+解除后 0.02 s worker 空闲, _inj_busy=False
+卡死批次返回后补发的事件: [[('0x4', 0, 0), ('0x10', 0, 0)]]
+再 start -> active=True (0.00s)
+恢复后 move -> 200 {"ok":true} in 97.0 ms
+再 stop -> active=False; final monitors=1; screen threads=[]

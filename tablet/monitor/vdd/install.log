@@ -1,0 +1,21 @@
+﻿2026-12-24 20:24:32  === install_vdd.ps1 start: user=DESKTOP-E0KMB1B\2598094765 elevated=False host=DESKTOP-E0KMB1B ===
+2026-12-24 20:24:32  not elevated: relaunching elevated via UAC (wait for the consent prompt) ...
+2026-12-24 20:24:33  === install_vdd.ps1 start: user=DESKTOP-E0KMB1B\2598094765 elevated=False host=DESKTOP-E0KMB1B ===
+2026-12-24 20:24:33  RESULT=FAIL reason=not_elevated (run as Administrator; -NoElevate set)
+2026-12-24 20:24:39  === install_vdd.ps1 start: user=DESKTOP-E0KMB1B\2598094765 elevated=True host=DESKTOP-E0KMB1B ===
+2026-12-24 20:24:46  pre-check: exe_exists=True interface=False device=0 driver_pkg=0
+2026-12-24 20:24:46  installer signature: status=Valid signer=CN="Parsec Cloud, Inc.", O="Parsec Cloud, Inc.", L=New York, S=New York, C=US, SERIALNUMBER=6033210, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.2=Delaware, OID.1.3.6.1.4.1.311.60.2.1.3=US
+2026-12-24 20:24:50  running: "D:\tengxun\2026-12-23-23-53-03\tablet\monitor\vdd\parsec-vdd-0.41.0.0.exe" /S  (NSIS silent, manifest requires admin)
+2026-12-24 20:25:06  installer exited code=0 after 17s
+2026-12-24 20:25:09  --- final state ---
+2026-12-24 20:25:11  device: status=OK class=Display name=Parsec Virtual Display Adapter instance=ROOT\DISPLAY\0001
+2026-12-24 20:25:13  display-class: status=OK name=GameViewer Virtual Display Adapter instance=ROOT\DISPLAY\0000
+2026-12-24 20:25:13  display-class: status=OK name=Parsec Virtual Display Adapter instance=ROOT\DISPLAY\0001
+2026-12-24 20:25:13  display-class: status=OK name=NVIDIA GeForce GTX 1650 instance=PCI\VEN_10DE&DEV_1F91&SUBSYS_1AB11043&REV_A1\4&2AEAA895&0&0008
+2026-12-24 20:25:13  display-class: status=OK name=Intel(R) UHD Graphics 630 instance=PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00\3&11583659&0&10
+2026-12-24 20:25:14  driver packages mentioning parsec: 1
+2026-12-24 20:25:14    pkg: 提供程序名称:      Parsec Cloud, Inc.
+2026-12-24 20:25:15  interface key present=True
+2026-12-24 20:25:15  protocol interface guid key: HKLM:\SYSTEM\CurrentControlSet\Control\DeviceClasses\{00b41627-04c4-429e-a26e-0265cf50c8fa}
+2026-12-24 20:25:15  RESULT=OK  (Parsec Virtual Display Adapter installed; no reboot expected. Verify with: python monitor\vdd_ctl.py probe)
+2026-12-24 20:25:16  elevated child exited with code 0

@@ -1,0 +1,27 @@
+[screen] 21:20:39.981 dpi awareness: per-monitor-v2 (primary=1920x1080 virtual=1920x1080)
+[screen] 21:20:39.984 driver opened (version raw=41)
+[screen] 21:20:39.990 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 21:20:39.992 ADD ok: index=0 (1 ms)
+[screen] 21:20:40.438 virtual display activated: \\.\DISPLAY15
+[screen] 21:20:41.198 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 21:20:41.417 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 21:20:41.448 capture thread started (dev=\\.\DISPLAY15)[screen] 21:20:41.448 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+
+[screen] 21:20:41.934 input busy: inject worker occupied, request rejected
+[screen] 21:20:43.169 capture thread exit
+[screen] 21:20:43.173 REMOVE display index=0 -> True
+[screen] 21:20:43.313 virtual display gone from OS: 140 ms
+[screen] 21:20:43.348 stopped (ok)
+[screen] 21:20:43.678 SendInput blocked 2057 ms -> input channel reset #1 (release both buttons)
+[screen] 21:20:43.696 driver opened (version raw=41)
+[screen] 21:20:43.721 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 21:20:46.175 ADD ok: index=0 (2439 ms)
+[screen] 21:20:46.632 virtual display activated: \\.\DISPLAY15
+[screen] 21:20:47.209 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 21:20:47.457 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 21:20:47.489 capture thread started (dev=\\.\DISPLAY15)[screen] 21:20:47.489 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+
+[screen] 21:20:47.589 capture thread exit
+[screen] 21:20:49.176 REMOVE display index=0 -> True
+[screen] 21:20:49.350 virtual display gone from OS: 174 ms
+[screen] 21:20:49.350 stopped (ok)

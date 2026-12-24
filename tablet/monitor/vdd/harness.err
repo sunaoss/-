@@ -1,0 +1,66 @@
+[screen] 20:56:13.933 dpi awareness: per-monitor-v2 (primary=1920x1080 virtual=1920x1080)
+[screen] 20:56:13.935 driver opened (version raw=41)
+[screen] 20:56:13.940 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 20:56:13.942 ADD ok: index=0 (1 ms)
+[screen] 20:56:14.408 virtual display activated: \\.\DISPLAY15
+[screen] 20:56:15.429 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 20:56:15.856 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 20:56:15.883 capture thread started (dev=\\.\DISPLAY15)[screen] 20:56:15.883 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+
+[screen] 20:56:15.886 mjpeg viewer +1 (viewers=1)
+[screen] 20:56:17.724 camera opened: dev=\\.\DISPLAY15 device_idx=0 output_idx=1
+[screen] 20:56:18.887 device disconnected -> teardown
+[screen] 20:56:18.887 mjpeg viewer -1 (viewers=0)
+[screen] 20:56:18.888 capture thread exit
+[screen] 20:56:18.930 REMOVE display index=0 -> True
+[screen] 20:56:19.170 virtual display \\.\DISPLAY15 missing in OS (1/3)
+[screen] 20:56:19.185 virtual display gone from OS: 255 ms
+[screen] 20:56:19.240 stopped (ok)
+[screen] 20:56:19.262 driver opened (version raw=41)
+[screen] 20:56:19.298 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 20:56:21.932 ADD ok: index=0 (2634 ms)
+[screen] 20:56:22.316 virtual display activated: \\.\DISPLAY15
+[screen] 20:56:23.037 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 20:56:23.381 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 20:56:23.405 capture thread started (dev=\\.\DISPLAY15)[screen] 20:56:23.405 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+
+[screen] 20:56:23.408 capture thread exit
+[screen] 20:56:24.945 REMOVE display index=0 -> True
+[screen] 20:56:25.120 virtual display gone from OS: 176 ms
+[screen] 20:56:25.155 stopped (ok)
+[screen] 20:56:25.164 driver opened (version raw=41)
+[screen] 20:56:25.192 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 20:56:27.946 ADD ok: index=0 (2754 ms)
+[screen] 20:56:28.414 virtual display activated: \\.\DISPLAY15
+[screen] 20:56:28.994 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 20:56:29.392 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 20:56:29.433 capture thread started (dev=\\.\DISPLAY15)[screen] 20:56:29.433 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+
+[screen] 20:56:29.435 capture thread exit
+[screen] 20:56:30.968 REMOVE display index=0 -> True
+[screen] 20:56:31.137 virtual display gone from OS: 169 ms
+[screen] 20:56:31.176 stopped (ok)
+[screen] 20:56:31.181 driver opened (version raw=41)
+[screen] 20:56:31.220 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 20:56:33.969 ADD ok: index=0 (2748 ms)
+[screen] 20:56:34.513 virtual display activated: \\.\DISPLAY15
+[screen] 20:56:35.318 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 20:56:35.739 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 20:56:35.776 capture thread started (dev=\\.\DISPLAY15)[screen] 20:56:35.776 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+
+[screen] 20:56:35.779 capture thread exit
+[screen] 20:56:36.996 REMOVE display index=0 -> True
+[screen] 20:56:37.124 virtual display gone from OS: 128 ms
+[screen] 20:56:37.202 stopped (ok)
+[screen] 20:56:37.208 driver opened (version raw=41)
+[screen] 20:56:37.245 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 20:56:40.007 ADD ok: index=0 (2761 ms)
+[screen] 20:56:40.474 virtual display activated: \\.\DISPLAY15
+[screen] 20:56:41.099 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 20:56:41.422 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 20:56:41.444 capture thread started (dev=\\.\DISPLAY15)[screen] 20:56:41.445 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+
+[screen] 20:56:41.448 capture thread exit
+[screen] 20:56:43.022 REMOVE display index=0 -> True
+[screen] 20:56:43.162 virtual display gone from OS: 140 ms
+[screen] 20:56:43.207 stopped (ok)

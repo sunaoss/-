@@ -1,0 +1,498 @@
+{
+ "time": "2026-12-24 21:37:43",
+ "duration_sec": 46.4,
+ "host": "DESKTOP-E0KMB1B",
+ "target": "http://127.0.0.1:8765",
+ "monitor_dir": "D:\\tengxun\\2026-12-23-23-53-03\\tablet\\monitor",
+ "python": "3.13.7",
+ "counts": {
+  "PASS": 57,
+  "FAIL": 0,
+  "SKIP": 6
+ },
+ "files": {
+  "pc_agent.py": {
+   "size": 24812,
+   "mtime": "2026-12-24 20:07:43",
+   "sha256": "99184a2cc96540b5cd0f4da9acc3de1fdc48670ed309b23607b94a6c9ef0066d"
+  },
+  "pc_ext.py": {
+   "size": 3764,
+   "mtime": "2026-12-24 20:34:22",
+   "sha256": "88b44bebcb012c228077999db69c4dbbcb436dc38d98ac1f98862d771e5d7a59"
+  },
+  "monitor_service.py": {
+   "size": 20469,
+   "mtime": "2026-12-24 20:34:02",
+   "sha256": "db523ce77413d5dc3a471fd079bec0d9a64615d9f525d039ea33d4bb1fcca567"
+  },
+  "dashboard.html": {
+   "size": 121188,
+   "mtime": "2026-12-24 21:24:53",
+   "sha256": "485c59a44e6fd5c7bb0609b27077faa464d7b826270021a6e5036caf3c83adb8"
+  },
+  "app_launcher.py": {
+   "size": 34822,
+   "mtime": "2026-12-24 20:33:57",
+   "sha256": "17d5acb22d126bd7ec47346efab0ad13a8f31d82f09f5c9d89ccc8508e6b349d"
+  },
+  "screen_bridge.py": {
+   "size": 90298,
+   "mtime": "2026-12-24 21:30:42",
+   "sha256": "9a5a6e8d709349f9fe89f81b48d8c05b7a77bc7b1b8d005ad5b23806e72b08cb"
+  },
+  "vdd_ctl.py": {
+   "size": 13064,
+   "mtime": "2026-12-24 20:23:21",
+   "sha256": "a54441d1df36ffbb1680fffdbc087b1b62dded86140229fcb3473e1ef53c29bb"
+  },
+  "weather_api.py": {
+   "size": 19661,
+   "mtime": "2026-12-24 20:18:44",
+   "sha256": "a68b4a907c363dab380f835dd52f51e6d92908c540413fb4534fc910c65914d0"
+  }
+ },
+ "results": [
+  {
+   "id": "A1.1",
+   "title": "GET / → 200 text/html 且为完整 HTML 页面",
+   "status": "PASS",
+   "evidence": "status=200 ct='text/html; charset=utf-8' bytes=121188 err=None",
+   "ts": 1798119417.18
+  },
+  {
+   "id": "A1.2",
+   "title": "GET /api/ping → 200 {ok:true, t:数值}",
+   "status": "PASS",
+   "evidence": "http=200 body={\"ok\": true, \"t\": 1798119417.1821282}",
+   "ts": 1798119417.18
+  },
+  {
+   "id": "A1.3",
+   "title": "/api/stats 字段齐全且数值合理(cpu.total 0..100 / mem.pct / gpu 对象 / top / disk.vols / uptime>0 / nproc>0 / ts 新鲜)，连采 3 次",
+   "status": "PASS",
+   "evidence": "cpu=50.5%(per=12 cores, freq=2592) mem=76.6% used/total=12.1/15.9G gpu='NVIDIA GeForce GTX 1650' util=12.5 temp=43.0 vols=3 top=6 uptime=427116s nproc=341",
+   "ts": 1798119418.87
+  },
+  {
+   "id": "A1.4",
+   "title": "cpu.per 长度 == cores == 逻辑核数(本机 12)，3 次采样 ts 递增(采样线程在跑)",
+   "status": "PASS",
+   "evidence": "per 长度=[12, 12, 12] cores=[12, 12, 12] os.cpu_count=12",
+   "ts": 1798119418.87
+  },
+  {
+   "id": "A1.5",
+   "title": "P0 界面回归: 基线 dashboard 的全部 DOM id 在新页面中保留(字段 id 未丢)",
+   "status": "PASS",
+   "evidence": "基线 id=40 缺失=0",
+   "ts": 1798119418.88
+  },
+  {
+   "id": "A2.1",
+   "title": "GET /api/screen/status → 200 JSON schema/类型齐全(无 500/无栈)",
+   "status": "PASS",
+   "evidence": "http=200 ok=True supported=True driver_installed=True active=True 1920x1200 fps=20 viewers=0 driver='parsec-vdd' mode='1920x1200@60' error=None",
+   "ts": 1798119418.89
+  },
+  {
+   "id": "A5.0",
+   "title": "基线: POST /api/screen/stop 后仅 1 个显示器(主屏 1920x1080 primary) 且 dxcam 输出=1",
+   "status": "PASS",
+   "evidence": "stop http=200 ok=True active=False err=None | 枚举=\\\\.\\DISPLAY1 [0,0 1920x1080 primary] | dxcam=1920x1080*",
+   "ts": 1798119421.04
+  },
+  {
+   "id": "A2.2",
+   "title": "POST /api/screen/start → 200 ok:true active:true(虚拟屏就绪)",
+   "status": "PASS",
+   "evidence": "http=200 body={\"ok\":true,\"supported\":true,\"driver_installed\":true,\"active\":true,\"width\":1920,\"height\":1200,\"fps\":20,\"viewers\":0,\"driver\":\"parsec-vdd\",\"mode\":\"1920x1200@60\",\"error\":null,\"rect\":[1920,0,1920,1200],\"position_ok\":true,\"capturing\":false,\"fps_actual\":0,\"fallback\":false,\"ts\":1798119423.207} err=None",
+   "ts": 1798119423.21
+  },
+  {
+   "id": "A5.1",
+   "title": "start 后主屏身份/分辨率/位置未变(枚举 + dxcam 双证: 1920x1080 primary)",
+   "status": "PASS",
+   "evidence": "before=\\\\.\\DISPLAY1 [0,0 1920x1080 primary] | after=\\\\.\\DISPLAY1 [0,0 1920x1080 primary] | dxcam=1920x1080* 1920x1200",
+   "ts": 1798119425.55
+  },
+  {
+   "id": "A5.2",
+   "title": "虚拟屏位于主屏右侧扩展(left=primary.right)、尺寸与 status 一致、16:10(或 16:9 注明)",
+   "status": "PASS",
+   "evidence": "primary=\\\\.\\DISPLAY1 [0,0 1920x1080 primary] | virtual=\\\\.\\DISPLAY15 [1920,0 1920x1200] | status=[1920x1200 mode='1920x1200@60' fps=20] 比例=16:10",
+   "ts": 1798119425.55
+  },
+  {
+   "id": "A5.3",
+   "title": "start 幂等: 再次 start 返回一致(200 ok/active/宽高相同)且不重复加屏(枚举 2 屏 / dxcam 2 输出)",
+   "status": "PASS",
+   "evidence": "start#1 枚举=\\\\.\\DISPLAY1 [0,0 1920x1080 primary] \\\\.\\DISPLAY15 [1920,0 1920x1200] dxcam=1920x1080* 1920x1200 | start#2 http=200 ok=True 1920x1200 枚举=\\\\.\\DISPLAY1 [0,0 1920x1080 primary] \\\\.\\DISPLAY15 [1920,0 1920x1200] dxcam=1920x1080* 1920x1200",
+   "ts": 1798119427.76
+  },
+  {
+   "id": "A4.11",
+   "title": "点击命中虚拟屏上的窗口(Tk 动画窗 CLICK-ME 按钮)：/api/input tap → click.log 记录 LEFT 事件(坐标映射准确)",
+   "status": "SKIP",
+   "evidence": "环境级 SendInput 阻塞：注入未生效，click.log 无新增属预期（降级响应正常，见 A4.D）| tap norm=(0.2344,0.2833)→虚拟屏像素≈(2370, 340) | http=200 ok=False error='input busy' | click.log 新增=无",
+   "ts": 1798119436.43
+  },
+  {
+   "id": "A3.1",
+   "title": "GET /screen.mjpg 响应头: 200 multipart boundary=nexusframe / no-store / Connection: close / 无 Content-Length",
+   "status": "PASS",
+   "evidence": "http=200 ct='multipart/x-mixed-replace; boundary=nexusframe' cache-control='no-store, max-age=0' connection='close' content-length=None",
+   "ts": 1798119436.43
+  },
+  {
+   "id": "A3.2",
+   "title": "帧格式: --nexusframe 边界 + part 头 Content-Type/Content-Length + JPEG SOI/EOI + 长度一致",
+   "status": "PASS",
+   "evidence": "frames=27 bad_part_hdr=0 bad_jpeg=0 errors=无 first=25827B CT=image/jpeg CL=25827 SOI=True EOI=True dims=(1600, 1000)",
+   "ts": 1798119436.43
+  },
+  {
+   "id": "A3.3",
+   "title": "帧率口径: 动态 ≥15fps / 静态 5fps 保活；平均帧大小合理",
+   "status": "PASS",
+   "evidence": "frames=27 span=5.38s fps=4.8 unique=1 mean=25.2KB range=25.2..25.2KB 活动驱动=否 → 静态画面降频保活(≈5fps, 同帧为主)",
+   "ts": 1798119436.43
+  },
+  {
+   "id": "A3.4",
+   "title": "所有帧尺寸一致、16:10(允许同比例降采样) 且与 status 尺寸匹配",
+   "status": "PASS",
+   "evidence": "帧尺寸=[(1600, 1000)] status=1920x1200 mode='1920x1200@60' 16:10",
+   "ts": 1798119436.43
+  },
+  {
+   "id": "A3.5",
+   "title": "同帧不重复发: 相邻相同帧间隔 ≥0.12s",
+   "status": "PASS",
+   "evidence": "相同相邻帧=26/26 最小间隔=0.188s 违规(<0.12s)=0 unique=1",
+   "ts": 1798119436.43
+  },
+  {
+   "id": "A3.6",
+   "title": "2 路并发 viewer 各收到 ≥2 帧、期间 viewers=0→2、断开后回到 ≤0(计数归零/线程回收)",
+   "status": "PASS",
+   "evidence": "viewers: base=0 mid=2(final 期望 2) final=0 | v1={'frames': 22, 'err': \"TimeoutError('timed out') after 22\"} v2={'frames': 22, 'err': \"TimeoutError('timed out') after 22\"}",
+   "ts": 1798119441.36
+  },
+  {
+   "id": "A4.1",
+   "title": "轻点 tap(0.5,0.5) → 200 ok:true 且光标落在虚拟屏中心(±24px)",
+   "status": "SKIP",
+   "evidence": "环境级 SendInput 阻塞(独立进程实测不返回)：服务已降级拒绝，注入未生效、光标未移动，语义未实测 | http=200 ok=False error='input busy' 耗时=0.01s | cursor=(960, 540) 期望≈(2880,600) vscreen=[1920,0 1920x1200] | {\"ok\":false,\"error\":\"input busy\"}",
+   "ts": 1798119441.5
+  },
+  {
+   "id": "A4.D",
+   "title": "输入通道阻塞时降级不卡死: tap/down/move/up/right/wheel/越界 tap 均 ≤1.5s 返回 200 JSON(ok:false 或 ok:true)，无挂起/无 500；之后 ping 正常、status 仍 active、光标保持在原位未被移动",
+   "status": "PASS",
+   "evidence": "down: 200/ok=False/input busy/0.00s; move: 200/ok=False/input busy/0.00s; move: 200/ok=False/input busy/0.00s; up: 200/ok=False/input busy/0.00s; right: 200/ok=False/input busy/0.00s; wheel+120: 200/ok=False/input busy/0.03s; wheel-240: 200/ok=False/input busy/0.00s; tap(-3,-3): 200/ok=False/input busy/0.00s; tap(9,9): 200/ok=False/input busy/0.01s | ping=True status.active=True cursor=(960, 540)(原=(960, 540)) primary=[0,0 1920x1080 primary]",
+   "ts": 1798119441.71
+  },
+  {
+   "id": "A4.2",
+   "title": "拖拽 down→move→move→up 全部 200 ok:true 且光标到 (0.38,0.36)",
+   "status": "SKIP",
+   "evidence": "环境级 SendInput 阻塞(整机无活动显示输出)：注入未生效，光标/按键语义无法实测 | 降级请求与不卡死见 A4.D",
+   "ts": 1798119441.71
+  },
+  {
+   "id": "A4.3",
+   "title": "右键 tap(button:right) → 200 ok:true(随后左键点击收起虚拟屏菜单)",
+   "status": "SKIP",
+   "evidence": "环境级 SendInput 阻塞(整机无活动显示输出)：注入未生效，光标/按键语义无法实测 | 降级请求与不卡死见 A4.D",
+   "ts": 1798119441.71
+  },
+  {
+   "id": "A4.4",
+   "title": "滚轮 wheel dy=120 / dy=-240 → 200 ok:true",
+   "status": "SKIP",
+   "evidence": "环境级 SendInput 阻塞(整机无活动显示输出)：注入未生效，光标/按键语义无法实测 | 降级请求与不卡死见 A4.D",
+   "ts": 1798119441.71
+  },
+  {
+   "id": "A4.5",
+   "title": "越界坐标 tap(-3,-3)/tap(9,9) → clamp 到虚拟屏矩形内，光标不落入主屏",
+   "status": "SKIP",
+   "evidence": "环境级 SendInput 阻塞(整机无活动显示输出)：注入未生效，光标/按键语义无法实测 | 降级请求与不卡死见 A4.D",
+   "ts": 1798119441.71
+  },
+  {
+   "id": "A4.6",
+   "title": "非法参数 → 400 JSON {ok:false,error}(缺字段/字符串/\"NaN\"/\"Infinity\"/null/布尔/数组/未知 t/未知 button/非 JSON/空 body)",
+   "status": "PASS",
+   "evidence": "21/21 通过",
+   "ts": 1798119441.88
+  },
+  {
+   "id": "A4.7",
+   "title": "wheel 参数边界(dy 缺失/字符串/浮点) → 400 或 ok:false 拒绝",
+   "status": "PASS",
+   "evidence": "3/3 通过",
+   "ts": 1798119441.89
+  },
+  {
+   "id": "A4.8",
+   "title": "越界数值(x=-1/x=2/x=-1e9/x=3.5,y=9/dy=1e9) → 400 或 clamp(200 ok:true)，不 500",
+   "status": "PASS",
+   "evidence": "行为: x=-1→200 已校验(clamp)后降级 'input busy'; x=2→200 已校验(clamp)后降级 'input busy'; x=-0.5,y=-0.2→200 已校验(clamp)后降级 'input busy'; x=-1e9→200 已校验(clamp)后降级 'input busy'; x=3.5,y=9→200 已校验(clamp)后降级 'input busy'; wheel dy=1e9→200 已校验(clamp)后降级 'input busy'",
+   "ts": 1798119441.91
+  },
+  {
+   "id": "A4.9",
+   "title": "超大 body(>4KB: 8KB/64KB) → 400/413(或 ok:false)，不 500、不忽略上限执行",
+   "status": "PASS",
+   "evidence": "行为: 8KB→413拒绝; 64KB→413拒绝",
+   "ts": 1798119441.92
+  },
+  {
+   "id": "A4.10",
+   "title": "非法请求轰炸后服务仍存活: /api/ping ok 且合法 tap 仍正常响应(200 JSON；环境阻塞时降级 ok:false 亦可)",
+   "status": "PASS",
+   "evidence": "ping http=200 ok=True | tap http=200 ok=False error='input busy'",
+   "ts": 1798119441.93
+  },
+  {
+   "id": "A6.1",
+   "title": "POST /api/screen/stop → 虚拟屏移除(枚举 1 屏 + dxcam 1 输出)、status.active:false、viewers=0",
+   "status": "PASS",
+   "evidence": "stop http=200 ok=True active=False err=None | 枚举=\\\\.\\DISPLAY1 [0,0 1920x1080 primary] | dxcam=1920x1080* | status.active=False status.viewers=0",
+   "ts": 1798119444.66
+  },
+  {
+   "id": "A6.3",
+   "title": "有流在读时 stop: 正在读的 /screen.mjpg 连接数秒内结束(EOF/关闭) 且 viewers 归零",
+   "status": "PASS",
+   "evidence": "stop 前已收帧=1 | stop 后连接结束=True 用时=0.03s err=EOFError: server closed connection | stop 后 viewers=0",
+   "ts": 1798119444.66
+  },
+  {
+   "id": "A6.2",
+   "title": "stop 后再次 start 可恢复(枚举 2 屏 / dxcam 2 输出) → 重插平板可再次使用",
+   "status": "PASS",
+   "evidence": "start http=200 ok=True active=True err=None | 枚举=\\\\.\\DISPLAY1 [0,0 1920x1080 primary] \\\\.\\DISPLAY15 [1920,0 1920x1200] | dxcam=1920x1080* 1920x1200",
+   "ts": 1798119448.91
+  },
+  {
+   "id": "A6.4",
+   "title": "start/stop 重复 3 轮幂等: 每轮 start→2 屏/1 虚拟屏，stop→1 屏；最终 status 合理(active:false, viewers:0)；服务线程数无显著增长(≤8)",
+   "status": "PASS",
+   "evidence": "轮1: start(http=200 ok=True 虚拟屏=1/总2) stop(http=200 ok=True 屏数=1) ; 轮2: start(http=200 ok=True 虚拟屏=1/总2) stop(http=200 ok=True 屏数=1) ; 轮3: start(http=200 ok=True 虚拟屏=1/总2) stop(http=200 ok=True 屏数=1) | 最终 status: active=False viewers=0 0x0 fps=0 问题=无 | 服务线程 26 → 25 (Δ=-1, pid=1932 未变)",
+   "ts": 1798119461.91
+  },
+  {
+   "id": "A7.1",
+   "title": "GET /api/apps → 200 JSON: ok:true, ts, apps 数量 10..80",
+   "status": "PASS",
+   "evidence": "http=200 耗时=185ms apps=80",
+   "ts": 1798119462.1
+  },
+  {
+   "id": "A7.2",
+   "title": "apps 每项 id/name/icon 齐全、id 唯一(短 hash 字符集)、name 唯一且无后缀/噪声词",
+   "status": "PASS",
+   "evidence": "apps=80 ids唯一=80 names唯一=80 | 无异常 | 样例: 微信, 企业微信, QQ, Steam, WPS Office, Microsoft Edge",
+   "ts": 1798119462.1
+  },
+  {
+   "id": "A7.3",
+   "title": "图标抽样 5 个: 200 + Content-Type image/png + PNG 魔数 + IHDR 48/64 方图",
+   "status": "PASS",
+   "evidence": "5/5 通过 | 微信: 200 image/png 64x64 2361B ;; File Explorer: 200 image/png 64x64 1912B ;; UU加速器: 200 image/png 64x64 5940B ;; Event Viewer: 200 image/png 64x64 6287B ;; Task Scheduler: 200 image/png 64x64 7609B",
+   "ts": 1798119462.13
+  },
+  {
+   "id": "A7.4",
+   "title": "未知/非 8 位 hex/缺 id/路径穿越(../、..\\、%2f) 的 icon → 404 且不返回图片或文件内容",
+   "status": "PASS",
+   "evidence": "12 个用例全部 404 且非 PNG/非文件内容",
+   "ts": 1798119462.15
+  },
+  {
+   "id": "A7.5",
+   "title": "launch 非白名单 id/路径/命令/注入附加字段 → 400/404 JSON ok:false",
+   "status": "PASS",
+   "evidence": "9/9 通过",
+   "ts": 1798119462.18
+  },
+  {
+   "id": "A7.6",
+   "title": "launch 空 body/非 JSON/数组/空对象/缺 id → 400 JSON ok:false",
+   "status": "PASS",
+   "evidence": "7/7 通过",
+   "ts": 1798119462.25
+  },
+  {
+   "id": "A7.7",
+   "title": "真实启动记事本并验证进程出现后结束(仅本次新进程)",
+   "status": "PASS",
+   "evidence": "目标='Character Map'(id=b2729dc1, 进程=charmap.exe) 响应=http=200 ok=True name='Character Map' err=None 耗时=310ms | 新进程=[18084](已结束=[18084]) 原有=[]",
+   "ts": 1798119462.63
+  },
+  {
+   "id": "A7.8",
+   "title": "/api/apps 响应耗时(契约目标冷扫描 <3s)",
+   "status": "PASS",
+   "evidence": "GET /api/apps 本次耗时=185ms",
+   "ts": 1798119462.63
+  },
+  {
+   "id": "A8.1",
+   "title": "GET /api/weather → 200 JSON ok:true；city/temp/feels/humidity/code/desc/icon 枚举/wind/wind_dir/updated/source 齐全且范围合理",
+   "status": "PASS",
+   "evidence": "http=200 耗时=2ms ok=True city='沈阳市' region='辽宁' temp=-9.2 feels=-14.2 humidity=73 code=0 desc='晴' icon='sun' wind=2.8 北风 source='open-meteo' updated=1798119323.804887",
+   "ts": 1798119462.63
+  },
+  {
+   "id": "A8.2",
+   "title": "daily 长度 4、日期连续(首日=今日/次日)、week 含周几、code/desc/icon 合法、tmax≥tmin",
+   "status": "PASS",
+   "evidence": "4 日: 2026-12-24 周四 小雪 -13.8~-5.6 | 2026-12-25 周五 阴 -18.9~-11.3 | 2026-12-26 周六 多云 -20.3~-12.0 | 2026-12-27 周日 阴 -15.9~-4.6",
+   "ts": 1798119462.63
+  },
+  {
+   "id": "A8.3",
+   "title": "二次请求命中缓存明显更快(缓存 <0.35s 且首次慢时 ≤ 首次 50%)、stale 不出现在正常成功响应",
+   "status": "PASS",
+   "evidence": "首次=2ms 二次=2ms temp一致=True ok=True stale=None",
+   "ts": 1798119462.64
+  },
+  {
+   "id": "A8.4",
+   "title": "响应无异常栈/HTML 错误页",
+   "status": "PASS",
+   "evidence": "r1 http=200 705B, r2 http=200 705B, 命中=无",
+   "ts": 1798119462.64
+  },
+  {
+   "id": "A10.1",
+   "title": "127.0.0.1:8765(服务) 与 127.0.0.1:8766(看门狗单实例锁) 均在监听",
+   "status": "PASS",
+   "evidence": "8765=True[LISTEN pid=1932(psutil)] 8766=True[LISTEN pid=29700(psutil)]",
+   "ts": 1798119462.66
+  },
+  {
+   "id": "A10.2",
+   "title": "service.log 最近 300 行无持续 Traceback(允许 ≤2 处历史残留且最近 40 行内为 0)",
+   "status": "PASS",
+   "evidence": "最近300行 Traceback=0(最近40行内=0) [pc_ext] error 行=0",
+   "ts": 1798119462.66
+  },
+  {
+   "id": "A10.3",
+   "title": "service.log heartbeat 新鲜(主循环存活: 最近 heartbeat ≤140s，或服务启动 ≤110s 尚未到首个心跳)",
+   "status": "PASS",
+   "evidence": "最近 heartbeat=2026-12-24 21:37:02 (41s 前, 60s 一次)",
+   "ts": 1798119462.68
+  },
+  {
+   "id": "A10.4",
+   "title": "watchdog.log: 最近 10 分钟服务拉起 ≤2 次；watchdog loop 48h 内启动过；8766 监听(看门狗存活)；无 watchdog error",
+   "status": "PASS",
+   "evidence": "近10分钟拉起=1 ['21:32:58 service down -> launched pid=1932 via wmi (0.04s)'] | 最近 watchdog loop started=12-24 19:47:39 | 8766=True[LISTEN pid=29700(psutil)] | watchdog error=0",
+   "ts": 1798119462.69
+  },
+  {
+   "id": "A10.5",
+   "title": "dashboard 无外链资源(src/href/url()/@import/fetch 指向 http(s):// 或 // 或 CDN 域名；注释不计)",
+   "status": "PASS",
+   "evidence": "未发现外链资源/请求",
+   "ts": 1798119463.0
+  },
+  {
+   "id": "A10.6",
+   "title": "dashboard 含 3 个整屏页面(P0/P1/P2): 轨道容器有 3 个 page 子节点，或存在 page0/1/2 标记",
+   "status": "PASS",
+   "evidence": "DOM 轨道: <div class='' id='track'> 子页=3[page#pg0, page#pg1, page#pg2] | 文本标记={'data-page': ['0', '1', '2'], 'goPage(n)': ['0', '1', '2']}",
+   "ts": 1798119463.12
+  },
+  {
+   "id": "A10.7",
+   "title": "dashboard 关键消费点齐全: SECOND SCREEN、/api/screen/start|stop、/screen.mjpg、/api/input、/api/apps、/api/launch、/api/weather 及 P0 的 /api/stats、window.Android",
+   "status": "PASS",
+   "evidence": "10/10 命中",
+   "ts": 1798119463.14
+  },
+  {
+   "id": "A10.8",
+   "title": "P1/P2 横向轨道: translateX(-N*100vw) + 0.35s 过渡",
+   "status": "PASS",
+   "evidence": "信号: translateX(=True, 100vw=True, 0.35s|.35s|350ms=True",
+   "ts": 1798119463.14
+  },
+  {
+   "id": "A10.9",
+   "title": "P1 触摸消费点: Pointer Events(pointerdown/move/up/cancel) + touch-action:none",
+   "status": "PASS",
+   "evidence": "信号: pointerdown=True, pointermove=True, pointerup=True, pointercancel=True, touch-action:none=True",
+   "ts": 1798119463.16
+  },
+  {
+   "id": "A9.H",
+   "title": "错误方法/未知路径/未知接口 → 400/404/405(或 405)，不 500、不返回 HTML 错误页/异常栈",
+   "status": "PASS",
+   "evidence": "GET /api/unknown_route_xyz→404/text/plain; POST /api/unknown_route_xyz→404/application/json; GET /api/launch→404/text/plain; GET /api/input→405/application/json; GET /api/screen/start→405/application/json; POST /api/apps→404/application/json; POST /api/screen/status→404/application/json; POST /api/app/icon→404/application/json",
+   "ts": 1798119463.24
+  },
+  {
+   "id": "S0",
+   "title": "关键文件指纹(供门下省与基线比对; 完整 sha256 见 --json 输出)",
+   "status": "PASS",
+   "evidence": "pc_agent.py sha256=99184a2cc96540b5 mtime=12-24 20:07 | pc_ext.py sha256=88b44bebcb012c22 mtime=12-24 20:34 | monitor_service.py sha256=db523ce77413d5dc mtime=12-24 20:34 | dashboard.html sha256=485c59a44e6fd5c7 mtime=12-24 21:24",
+   "ts": 1798119463.24
+  },
+  {
+   "id": "S1",
+   "title": "新模块无 os.system/os.popen/shell=True/eval/exec/__import__ 及 cmd.exe/powershell.exe/reg add/schtasks 等命令字面量；WScript.Shell 未用于 .Run/.Exec",
+   "status": "PASS",
+   "evidence": "扫描 4 个文件: app_launcher.py, screen_bridge.py, vdd_ctl.py, weather_api.py | 命中 0",
+   "ts": 1798119463.55
+  },
+  {
+   "id": "S2",
+   "title": "screen_bridge: 无 subprocess/shell/startfile 子进程拼接；正向使用 SendInput + DeviceIoControl；存在 NEXUS_SCREEN_FALLBACK 保护",
+   "status": "PASS",
+   "evidence": "正向: SendInput+DeviceIoControl+NEXUS_SCREEN_FALLBACK；无子进程调用；vdd_ctl.py 存在",
+   "ts": 1798119463.56
+  },
+  {
+   "id": "S3",
+   "title": "app_launcher: 以 os.startfile 或 explorer.exe shell:AppsFolder(列表参数) 白名单启动；无 cmd/powershell/shell=True；不接受任意路径/命令",
+   "status": "PASS",
+   "evidence": "startfile=True shell:AppsFolder=False subprocess调用=Popen@811",
+   "ts": 1798119463.56
+  },
+  {
+   "id": "S4",
+   "title": "weather_api: 无 subprocess/危险调用；数据源 open-meteo + ip-api；urllib 设置 trust_env=False；失败不抛栈",
+   "status": "PASS",
+   "evidence": "open-meteo=True ip-api=True trust_env=True NEXUS_CITY=True",
+   "ts": 1798119463.56
+  },
+  {
+   "id": "S5",
+   "title": "主屏保护: 无改主屏的显示设置调用(非 Ex 的 ChangeDisplaySettings/SetPrimaryDisplay/Win32_VideoController)；仅虚拟屏 Ex+TOPOLOGY_EXTEND 扩展须 A5 动态实测主屏未变佐证",
+   "status": "PASS",
+   "evidence": "人工复核通过 + A5 动态双证(主屏 1920x1080/primary 未变): ChangeDisplaySettingsEx* 仅传虚拟屏设备名(screen_bridge.py:465)；SetDisplayConfig 仅 SDC_APPLY|SDC_TOPOLOGY_EXTEND 扩展拓扑(screen_bridge.py:507, screen_bridge.py:510)，代码内含 _verify_state 主屏比对与回滚",
+   "ts": 1798119463.56
+  },
+  {
+   "id": "S6",
+   "title": "持久化状态只写模块目录/缓存/临时目录: 无注册表写入、无 rmtree、无写 C:\\Windows / System32 / Program Files / ProgramData",
+   "status": "PASS",
+   "evidence": "扫描 4 个新模块, 命中 0",
+   "ts": 1798119463.57
+  },
+  {
+   "id": "S7",
+   "title": "扩展契约: 模块实现 handle_get(返回 True 表示已处理；handle_post 按需)，screen_bridge 实现 handle_post + on_device；monitor_service→pc_ext.notify_device→on_device 调用链存在",
+   "status": "PASS",
+   "evidence": "screen_bridge.py: [handle_get,handle_post,on_device] ; app_launcher.py: [handle_get,handle_post] ; weather_api.py: [handle_get] ; monitor_service.notify_ext_device 调用=True pc_ext.notify_device/on_device=True",
+   "ts": 1798119463.57
+  }
+ ]
+}

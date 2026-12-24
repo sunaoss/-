@@ -1,0 +1,206 @@
+dpi set: 1
+===== BEFORE
+SM: primary=1920x1080 virtual=(0,0) 1920x1080 monitors=1
+monitors: [((0, 0, 1920, 1080), True)]
+  dev \\.\DISPLAY16  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY17  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY18  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY19  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY20  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY21  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY22  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY23  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY24  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY25  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY26  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY27  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY28  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY29  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY30  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+ADD -> 0
+===== AFTER ADD 0.6s
+SM: primary=1920x1080 virtual=(0,0) 1920x1080 monitors=1
+monitors: [((0, 0, 1920, 1080), True)]
+  dev \\.\DISPLAY16  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY17  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY18  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY19  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY20  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY21  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY22  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY23  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY24  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY25  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY26  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY27  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY28  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY29  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY30  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+SetDisplayConfig(SDC_APPLY|SDC_TOPOLOGY_EXTEND=0x84) -> 0
+===== AFTER SDC 0x84
+SM: primary=1920x1080 virtual=(0,0) 3840x1080 monitors=2
+monitors: [((0, 0, 1920, 1080), True), ((1920, 0, 3840, 1080), False)]
+  dev \\.\DISPLAY15  | Parsec Virtual Display Adapter   | flags 0x1 | cur {'w': 1920, 'h': 1080, 'hz': 60, 'bpp': 32, 'x': 1920, 'y': 0, 'orient': 0}
+  dev \\.\DISPLAY16  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY17  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY18  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY19  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY20  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY21  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY22  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY23  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY24  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY25  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY26  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY27  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY28  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY29  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY30  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+ACTIVE VIRTUAL: \\.\DISPLAY15 0x1 {'w': 1920, 'h': 1080, 'hz': 60, 'bpp': 32, 'x': 1920, 'y': 0, 'orient': 0}
+MODES on \\.\DISPLAY15 count 91
+   mode (4096, 2160, 24, 32)
+   mode (4096, 2160, 30, 32)
+   mode (4096, 2160, 60, 32)
+   mode (4096, 2160, 144, 32)
+   mode (4096, 2160, 240, 32)
+   mode (3840, 2160, 24, 32)
+   mode (3840, 2160, 30, 32)
+   mode (3840, 2160, 60, 32)
+   mode (3840, 2160, 144, 32)
+   mode (3840, 2160, 240, 32)
+   mode (3840, 1600, 24, 32)
+   mode (3840, 1600, 30, 32)
+   mode (3840, 1600, 60, 32)
+   mode (3840, 1600, 144, 32)
+   mode (3840, 1600, 240, 32)
+   mode (3840, 1080, 24, 32)
+   mode (3840, 1080, 30, 32)
+   mode (3840, 1080, 60, 32)
+   mode (3840, 1080, 144, 32)
+   mode (3840, 1080, 240, 32)
+   mode (3440, 1440, 24, 32)
+   mode (3440, 1440, 30, 32)
+   mode (3440, 1440, 60, 32)
+   mode (3440, 1440, 144, 32)
+   mode (3440, 1440, 240, 32)
+   mode (3240, 2160, 60, 32)
+   mode (3200, 1800, 24, 32)
+   mode (3200, 1800, 30, 32)
+   mode (3200, 1800, 60, 32)
+   mode (3200, 1800, 144, 32)
+   mode (3200, 1800, 240, 32)
+   mode (3000, 2000, 60, 32)
+   mode (2880, 1800, 60, 32)
+   mode (2880, 1620, 24, 32)
+   mode (2880, 1620, 30, 32)
+   mode (2880, 1620, 60, 32)
+   mode (2880, 1620, 144, 32)
+   mode (2880, 1620, 240, 32)
+   mode (2736, 1824, 60, 32)
+   mode (2560, 1600, 24, 32)
+   mode (2560, 1600, 30, 32)
+   mode (2560, 1600, 60, 32)
+   mode (2560, 1600, 144, 32)
+   mode (2560, 1600, 240, 32)
+   mode (2560, 1440, 24, 32)
+   mode (2560, 1440, 30, 32)
+   mode (2560, 1440, 60, 32)
+   mode (2560, 1440, 144, 32)
+   mode (2560, 1440, 240, 32)
+   mode (2560, 1080, 24, 32)
+   mode (2560, 1080, 30, 32)
+   mode (2560, 1080, 60, 32)
+   mode (2560, 1080, 144, 32)
+   mode (2560, 1080, 240, 32)
+   mode (2496, 1664, 60, 32)
+   mode (2256, 1504, 60, 32)
+   mode (2048, 1152, 60, 32)
+   mode (2048, 1152, 144, 32)
+   mode (2048, 1152, 240, 32)
+   mode (1920, 1200, 60, 32)
+   mode (1920, 1200, 144, 32)
+   mode (1920, 1200, 240, 32)
+   mode (1920, 1080, 24, 32)
+   mode (1920, 1080, 30, 32)
+   mode (1920, 1080, 60, 32)
+   mode (1920, 1080, 144, 32)
+   mode (1920, 1080, 240, 32)
+   mode (1800, 1200, 60, 32)
+   mode (1680, 1050, 60, 32)
+   mode (1680, 1050, 144, 32)
+   mode (1680, 1050, 240, 32)
+   mode (1600, 1200, 24, 32)
+   mode (1600, 1200, 30, 32)
+   mode (1600, 1200, 60, 32)
+   mode (1600, 1200, 144, 32)
+   mode (1600, 1200, 240, 32)
+   mode (1600, 900, 60, 32)
+   mode (1600, 900, 144, 32)
+   mode (1600, 900, 240, 32)
+   mode (1440, 900, 60, 32)
+   mode (1440, 900, 144, 32)
+   mode (1440, 900, 240, 32)
+   mode (1366, 768, 60, 32)
+   mode (1366, 768, 144, 32)
+   mode (1366, 768, 240, 32)
+   mode (1280, 800, 60, 32)
+   mode (1280, 800, 144, 32)
+   mode (1280, 800, 240, 32)
+   mode (1280, 720, 60, 32)
+   mode (1280, 720, 144, 32)
+   mode (1280, 720, 240, 32)
+try_set (1920, 1200, 60) flags=0 -> 0 in 1129ms; cur now: {'w': 1920, 'h': 1200, 'hz': 60, 'bpp': 32, 'x': 1920, 'y': 0, 'orient': 0}
+   monitors: [((0, 0, 1920, 1080), True), ((1920, 0, 3840, 1200), False)]
+   SUCCESS (1920, 1200, 60)
+===== AFTER SET
+SM: primary=1920x1080 virtual=(0,0) 3840x1200 monitors=2
+monitors: [((0, 0, 1920, 1080), True), ((1920, 0, 3840, 1200), False)]
+  dev \\.\DISPLAY15  | Parsec Virtual Display Adapter   | flags 0x1 | cur {'w': 1920, 'h': 1200, 'hz': 60, 'bpp': 32, 'x': 1920, 'y': 0, 'orient': 0}
+  dev \\.\DISPLAY16  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY17  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY18  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY19  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY20  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY21  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY22  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY23  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY24  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY25  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY26  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY27  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY28  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY29  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY30  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+FRESH FACTORY outputs:
+  D0O0 \\.\DISPLAY1 res=(1920, 1080) rot=0 meta=['Intel(R) UHD Graphics 630', True, [('\\\\.\\DISPLAY1\\Monitor0', 'Generic PnP 
+  D0O1 \\.\DISPLAY15 res=(1920, 1200) rot=0 meta=['Parsec Virtual Display Adapter', False, [('\\\\.\\DISPLAY15\\Monitor0', 'Gener
+
+matched virtual -> 0 1
+cam: <DXCamera:
+	<Device Name:Intel(R) UHD Graphics 630 Dedicated VRAM:128Mb VendorId:32902>,
+	<Output Name:\\.\DISPLAY15 Resolution:(1920, 1200) Rotation:0>,
+	<StageSurface Initialized:True Size:(1920, 1200) Format:DXGI_FORMAT_B8G8R8A8_UNORM>,
+	<DXGIDuplicator Initalized:True>
+>
+frame shape (1200, 1920, 3) dtype uint8
+grab new frames in 2s: 1
+saved frame_test.jpg (1200, 1920, 3)
+REMOVE -> True in 31 ms
+===== AFTER REMOVE
+SM: primary=1920x1080 virtual=(0,0) 1920x1080 monitors=1
+monitors: [((0, 0, 1920, 1080), True)]
+  dev \\.\DISPLAY16  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY17  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY18  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY19  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY20  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY21  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY22  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY23  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY24  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY25  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY26  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY27  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY28  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY29  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None
+  dev \\.\DISPLAY30  | Parsec Virtual Display Adapter   | flags 0x8000000 | cur None

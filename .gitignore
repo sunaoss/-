@@ -1,0 +1,20 @@
+# Python 生成物
+__pycache__/
+*.py[cod]
+
+# 本机运行日志与临时产物（体积会持续增长，不入库）
+tablet/monitor/service.log
+tablet/monitor/watchdog.log
+tablet/_raw.png
+tablet/screen.png
+tablet/after_restart.png
+tablet/*.png
+
+# 半截的 ffmpeg 安装包（下载中断，970KB 残包，无任何用途；正式版本请自行放 _tools/ffmpeg/）
+tablet/_tools/ffmpeg.zip
+tablet/_tools/spd_*.bin
+tablet/_tools/t_*.h264
+tablet/_tools/t1.h264
+
+# 生成的码流资产体积大（30MB），按需单独上传
+# tablet/assets/*.h264

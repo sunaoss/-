@@ -1,0 +1,20 @@
+== 0) 初始 status: {"ok": true, "supported": true, "driver_installed": true, "active": false, "width": 0, "height": 0, "fps": 0, "viewers": 0, "driver": "parsec-vdd", "mode": null, "error": null, "rect": null, "position_ok": null, "capturing": false, "fps_actual": 0, "fallback": false, "ts": 1798117038.195}
+== 1) start #1 -> 200 ok=True active=True mode=1920x1200@60 rect=[1920, 0, 1920, 1200] pos_ok=True err=None
+   start #2(幂等) -> ok=True active=True
+== 2) 静态单 viewer 9s
+   mid status: viewers=1 capturing=True fps_actual=5 active=True
+   viewer A: frames=39 span=6.72s fps=5.65 avgKB=114.1 maxKB=146.9 first_frame=2.17s | http: HTTP/1.1 200 OK
+   A 关闭后 viewers->0: 0.09 s | capturing=False fps_actual=0
+== 3) 并发 2 viewer + 第 3 个应 503
+   两 viewer 注册完成: 0.02 s (status.viewers=2)
+   并发中 status: viewers=2 capturing=True fps_actual=5
+   v1: frames=18 span=3.49s fps=4.87 avgKB=144.1 maxKB=144.1 first_frame=0.00s
+   v2: frames=18 span=3.49s fps=4.87 avgKB=144.1 maxKB=144.1 first_frame=0.00s
+   v3 raw GET /screen.mjpg -> ('HTTP/1.1 503 Service Unavailable', '{"ok":false,"error":"viewer limit reached","viewers":2,"max_viewers":2}')
+   v2 关闭后 viewers->1: 0.18 s
+   v4(顶替名额): frames=15 span=2.82s fps=4.96 avgKB=144.1 maxKB=144.1 first_frame=0.00s | http: HTTP/1.1 200 OK
+   全部关闭后 viewers->0: 0.05 s | capturing=False fps_actual=0
+== 4) stop + 重复 stop（幂等）
+   stop #1 -> 200 ok=True active=False viewers=0 error=None in 0.19s
+   stop #2 -> ok=True active=False
+   final status: {"ok": true, "supported": true, "driver_installed": true, "active": false, "width": 0, "height": 0, "fps": 0, "viewers": 0, "driver": "parsec-vdd", "mode": null, "error": null, "rect": null, "position_ok": null, "capturing": false, "fps_actual": 0, "fallback": false, "ts": 1798117056.135}

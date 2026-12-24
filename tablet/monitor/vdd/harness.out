@@ -1,0 +1,20 @@
+== A) start + viewer + on_device(False)
+start -> active=True mode=1920x1200@60
+before on_device: viewers=1 capturing=True fps_actual=5 active=True frames=6
+on_device(False) 调用耗时: 0.9 ms (非阻塞), 返回=None
+收敛耗时(active=false & viewers=0 & 无 screen-* 线程): 0.371 s
+viewer 收到 EOF 距 on_device: 0.001 s (frames before=6)
+status: active=False viewers=0 capturing=False fps_actual=0 error=None
+monitors=1 [(0, 0, 1920, 1080)]
+screen threads: [] handles: 500 -> 440
+== B) on_device(False) 幂等（空闲时再调）
+idle on_device(False) 耗时 0.0 ms, active=False
+== C) 断开后可恢复：再 start
+re-start -> active=True mode=1920x1200@60 in 4.15s
+stop -> active=False viewers=0
+== D) start/stop ×3 泄漏检查
+  round 1: start active=True mode=1920x1200@60 (4.27s) -> stop active=False (1.74s) | monitors=1 threads=[]
+  round 2: start active=True mode=1920x1200@60 (4.60s) -> stop active=False (1.43s) | monitors=1 threads=[]
+  round 3: start active=True mode=1920x1200@60 (4.24s) -> stop active=False (1.76s) | monitors=1 threads=[]
+循环后: screen threads=[]  handles 442 -> 440  total threads 2 -> 2
+final status: {"ok": true, "supported": true, "driver_installed": true, "active": false, "width": 0, "height": 0, "fps": 0, "viewers": 0, "driver": "parsec-vdd", "mode": null, "error": null, "rect": null, "position_ok": null, "capturing": false, "fps_actual": 0, "fallback": false, "ts": 1798117003.71}

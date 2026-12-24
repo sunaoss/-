@@ -1,0 +1,2427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>NEXUS // 主机监控</title>
+<style>
+  :root{
+    --bg:#040810;
+    --cyan:#35e6ff; --blue:#3c8dff; --magenta:#ff4dd8; --violet:#9a5cff;
+    --lime:#9dff4d; --green:#00ffa3; --amber:#ffc247; --red:#ff4d6d;
+    --txt:#dcf4ff; --dim:#6f93b8; --line:rgba(70,170,255,.20);
+    --panel1:rgba(11,24,44,.72); --panel2:rgba(5,11,22,.88);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-font-smoothing:antialiased;}
+  html{font-size:clamp(11px, 1.02vw, 22px);}
+  html,body{height:100%; overflow:hidden; overscroll-behavior:none;}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family: system-ui, "Roboto", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+    cursor:none;
+  }
+  .mono{font-family:"Roboto Mono","JetBrains Mono","Consolas","Droid Sans Mono",monospace; font-variant-numeric:tabular-nums;}
+
+  /* ---------- 背景层 ---------- */
+  .bg-glow{position:fixed; border-radius:50%; filter:blur(90px); pointer-events:none; z-index:0;}
+  .g1{width:46vw; height:46vw; left:-14vw; top:-16vw; background:radial-gradient(circle, rgba(0,150,255,.22), transparent 65%);}
+  .g2{width:42vw; height:42vw; right:-12vw; bottom:-18vw; background:radial-gradient(circle, rgba(255,40,200,.16), transparent 65%);}
+  .g3{width:30vw; height:30vw; left:38vw; bottom:-16vw; background:radial-gradient(circle, rgba(120,255,90,.09), transparent 65%);}
+  .bg-grid{
+    position:fixed; inset:-60px; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(70,160,240,.075) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(70,160,240,.075) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.9), transparent 78%);
+            mask-image: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.9), transparent 78%);
+    animation: gridmove 24s linear infinite; will-change: transform;
+  }
+  @keyframes gridmove{ from{transform:translate3d(0,0,0)} to{transform:translate3d(44px,44px,0)} }
+  .vignette{position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);}
+  .scan{position:fixed; inset:0; z-index:50; pointer-events:none; opacity:.55;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px);}
+  .beam{position:fixed; left:0; right:0; height:18vh; z-index:2; pointer-events:none;
+    background:linear-gradient(180deg, transparent, rgba(53,230,255,.055) 50%, transparent);
+    animation: beam 10s linear infinite; will-change: transform;}
+  @keyframes beam{ 0%{transform:translateY(-20vh)} 100%{transform:translateY(120vh)} }
+
+  /* ---------- 三页横向轨道 ---------- */
+  #track{position:fixed; top:0; left:0; z-index:10; display:flex; width:300vw; height:100vh; height:100dvh;
+         transition: transform .35s cubic-bezier(.22,.8,.24,1); will-change: transform;
+         touch-action:none;}
+  #track.noanim{transition:none;}
+  .page{position:relative; flex:0 0 100vw; width:100vw; height:100%; overflow:hidden;}
+
+  /* ---------- 布局（P0） ---------- */
+  #app{position:relative; z-index:10; height:100%; padding:1rem 1.25rem 1.15rem;
+       display:flex; flex-direction:column; gap:.85rem;}
+
+  /* 顶栏 */
+  .topbar{flex:0 0 4.4rem; display:flex; align-items:center; justify-content:space-between; padding:0 .3rem;}
+  .brand{display:flex; align-items:center; gap:.8rem; min-width:26%;}
+  .logo{width:2.9rem; height:2.9rem; display:grid; place-items:center; font-size:1.9rem; color:var(--cyan);
+        border:1px solid rgba(53,230,255,.55); transform:rotate(45deg); border-radius:.45rem;
+        box-shadow:0 0 18px rgba(53,230,255,.35), inset 0 0 14px rgba(53,230,255,.18); animation: logoPulse 2.6s ease-in-out infinite;}
+  .logo span{transform:rotate(-45deg); display:block; line-height:1;}
+  @keyframes logoPulse{50%{box-shadow:0 0 30px rgba(53,230,255,.7), inset 0 0 18px rgba(53,230,255,.35);}}
+  .brand-title{font-size:1.5rem; font-weight:800; letter-spacing:.14em; color:#fff; font-family:"Roboto Mono","Consolas",monospace;}
+  .brand-title i{color:var(--magenta); font-style:normal; margin:0 .15em; text-shadow:0 0 12px rgba(255,77,216,.8);}
+  .brand-title em{color:var(--cyan); font-style:normal; text-shadow:0 0 14px rgba(53,230,255,.55);}
+  .brand-sub{font-size:.8rem; color:var(--dim); letter-spacing:.08em; margin-top:.15rem;}
+  .brand-sub b{color:var(--txt); font-weight:600;}
+
+  .clock{display:flex; flex-direction:column; align-items:center; line-height:1;}
+  .clock-time{font-size:2.7rem; font-weight:700; letter-spacing:.08em; color:#fff;
+    font-family:"Roboto Mono","Consolas",monospace; text-shadow:0 0 22px rgba(53,230,255,.65), 0 0 2px rgba(255,255,255,.9);}
+  .clock-date{font-size:.82rem; color:var(--dim); letter-spacing:.22em; margin-top:.35rem;}
+
+  .linkbox{display:flex; align-items:center; gap:.9rem; justify-content:flex-end; min-width:26%;}
+  .chip{display:flex; align-items:center; gap:.5rem; padding:.42rem .95rem; border-radius:2rem;
+        border:1px solid rgba(125,255,180,.45); background:rgba(20,255,150,.08); font-size:.82rem; font-weight:700; letter-spacing:.16em; color:#8dffc4;}
+  .chip .dot{width:.55rem; height:.55rem; border-radius:50%; background:#3dff9a; box-shadow:0 0 10px #3dff9a; animation:blink 1.4s ease-in-out infinite;}
+  @keyframes blink{50%{opacity:.35;}}
+  .chip.off{border-color:rgba(255,90,120,.5); background:rgba(255,60,90,.1); color:#ff8ea1;}
+  .chip.off .dot{background:#ff4d6d; box-shadow:0 0 10px #ff4d6d;}
+  .lat{font-size:.82rem; color:var(--dim); letter-spacing:.08em;}
+  .lat b{color:var(--cyan); font-weight:700;}
+
+  /* 行 */
+  .row{display:flex; gap:.85rem; min-height:0; min-width:0;}
+  .r-gauges{flex:1.32;}
+  .r-charts{flex:1;}
+  .r-bottom{flex:.94;}
+
+  /* 面板 */
+  .panel{
+    position:relative; min-width:0; min-height:0; border-radius:14px; padding:.75rem .95rem;
+    background:linear-gradient(150deg, var(--panel1), var(--panel2));
+    border:1px solid var(--line);
+    box-shadow: inset 0 0 34px rgba(0,170,255,.055), 0 8px 26px rgba(0,0,0,.35);
+  }
+  .panel::before,.panel::after{content:""; position:absolute; width:14px; height:14px; pointer-events:none; opacity:.85;}
+  .panel::before{left:-1px; top:-1px; border-left:2px solid var(--cyan); border-top:2px solid var(--cyan); border-top-left-radius:14px;}
+  .panel::after{right:-1px; bottom:-1px; border-right:2px solid var(--cyan); border-bottom:2px solid var(--cyan); border-bottom-right-radius:14px;}
+
+  .p-head{display:flex; align-items:baseline; gap:.55rem; flex:0 0 auto;}
+  .p-title{font-size:.95rem; font-weight:700; letter-spacing:.14em; color:#eaf9ff;}
+  .p-title::before{content:"▍"; color:var(--cyan); margin-right:.28rem; text-shadow:0 0 10px var(--cyan);}
+  .p-tag{font-size:.66rem; letter-spacing:.22em; color:var(--dim);}
+  .p-right{margin-left:auto; font-size:.78rem; color:var(--dim); letter-spacing:.06em;}
+
+  /* 仪表盘卡片 */
+  .gauge{flex:1; display:flex; flex-direction:column; gap:.15rem;}
+  .gauge[data-k="cpu"]{--c:var(--cyan);}
+  .gauge[data-k="gpu"]{--c:var(--magenta);}
+  .gauge[data-k="mem"]{--c:var(--lime);}
+  .gauge[data-k="gpu"] .p-title::before{color:var(--magenta); text-shadow:0 0 10px var(--magenta);}
+  .gauge[data-k="mem"] .p-title::before{color:var(--lime); text-shadow:0 0 10px var(--lime);}
+  .ringbox{position:relative; flex:1; min-height:0;}
+  .ringbox canvas{position:absolute; inset:0; width:100%; height:100%;}
+  .ring-mid{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1rem;}
+  .ring-val{display:flex; align-items:baseline; font-family:"Roboto Mono","Consolas",monospace; font-weight:800; line-height:1;
+            font-size:2.75rem; color:var(--c); text-shadow:0 0 22px var(--c); letter-spacing:-.02em;}
+  .ring-val small{font-size:1.05rem; margin-left:.12rem; font-weight:600; opacity:.8;}
+  .ring-lbl{font-size:.7rem; letter-spacing:.16em; color:var(--dim); margin-top:.25rem; white-space:nowrap;}
+  .g-sub{flex:0 0 auto; text-align:center; font-size:.74rem; color:var(--dim); letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .g-sub b{color:#cfe9ff; font-weight:600;}
+
+  /* 系统卡 */
+  .sys{flex:0 0 22.5%; display:flex; flex-direction:column; gap:.25rem;}
+  .sys .uptime{margin:.25rem 0 .1rem;}
+  .sys .uptime .big{font-size:1.7rem; font-weight:800; color:#fff; font-family:"Roboto Mono","Consolas",monospace; text-shadow:0 0 14px rgba(53,230,255,.45); letter-spacing:.02em;}
+  .sys .uptime .cap{font-size:.66rem; color:var(--dim); letter-spacing:.26em; margin-bottom:.1rem;}
+  .krow{display:flex; justify-content:space-between; align-items:center; font-size:.8rem; padding:.32rem 0; border-bottom:1px dashed rgba(90,160,220,.14);}
+  .krow:last-child{border-bottom:none;}
+  .krow .k{color:var(--dim); letter-spacing:.08em;}
+  .krow .v{color:#eaf9ff; font-weight:600; font-family:"Roboto Mono","Consolas",monospace; white-space:nowrap;}
+  .krow .v.cy{color:var(--cyan);} .krow .v.mg{color:var(--magenta);} .krow .v.lm{color:var(--lime);} .krow .v.am{color:var(--amber);}
+
+  /* 图表卡 */
+  .chart-card{flex:1.55; display:flex; flex-direction:column;}
+  .net-card{flex:1; display:flex; flex-direction:column;}
+  .legend{display:flex; gap:.9rem; margin-left:auto; font-size:.72rem; color:var(--dim);}
+  .legend span{display:flex; align-items:center; gap:.32rem;}
+  .legend i{width:.62rem; height:.62rem; border-radius:2px; display:inline-block;}
+  .cvs-wrap{position:relative; flex:1; min-height:0; margin-top:.35rem;}
+  .cvs-wrap canvas{position:absolute; inset:0; width:100%; height:100%;}
+  .net-big{display:flex; gap:1rem; margin-top:.2rem; font-family:"Roboto Mono","Consolas",monospace; line-height:1;}
+  .net-big .n{display:flex; align-items:baseline; gap:.3rem;}
+  .net-big .n em{font-style:normal; font-size:.9rem; font-weight:700;}
+  .net-big .n b{font-size:1.28rem; font-weight:800;}
+  .net-big .n small{font-size:.7rem; color:var(--dim);}
+  .net-big .dl{color:var(--cyan);} .net-big .ul{color:var(--amber);}
+  .net-big .dl em{color:var(--cyan); text-shadow:0 0 10px rgba(53,230,255,.6);}
+  .net-big .ul em{color:var(--amber); text-shadow:0 0 10px rgba(255,194,71,.6);}
+
+  /* 底部三卡 */
+  .cores-card{flex:1.15; display:flex; flex-direction:column;}
+  .cores{flex:1; min-height:0; display:flex; align-items:stretch; gap:.38rem; margin-top:.45rem;}
+  .core{flex:1; display:flex; flex-direction:column; align-items:center; min-width:0;}
+  .core-val{font-size:.66rem; color:var(--dim); font-family:"Roboto Mono","Consolas",monospace; height:.95rem; line-height:.95rem;}
+  .core-bar{flex:1; width:62%; max-width:1.15rem; min-height:0; background:rgba(70,130,190,.13); border-radius:.25rem;
+            display:flex; align-items:flex-end; overflow:hidden; border:1px solid rgba(70,150,220,.14);}
+  .core-bar i{display:block; width:100%; height:2%; border-radius:.2rem; transition:height .55s cubic-bezier(.2,.8,.2,1), background .4s;
+              background:linear-gradient(180deg,#35e6ff,#2b7bff); box-shadow:0 0 8px rgba(53,230,255,.35);}
+  .core-id{font-size:.6rem; color:var(--dim); margin-top:.2rem; font-family:"Roboto Mono","Consolas",monospace;}
+
+  .disk-card{flex:.86; display:flex; flex-direction:column;}
+  .io-row{display:flex; gap:1rem; margin:.3rem 0 .15rem; font-family:"Roboto Mono","Consolas",monospace; font-size:.74rem;}
+  .io-row .r{color:var(--cyan);} .io-row .w{color:var(--amber);}
+  .io-row b{font-weight:700;}
+  .vols{flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:.15rem; min-height:0;}
+  .vol{display:flex; flex-direction:column; gap:.22rem;}
+  .vol-top{display:flex; align-items:baseline; font-size:.76rem; font-family:"Roboto Mono","Consolas",monospace;}
+  .vol-name{color:#eaf9ff; font-weight:700; letter-spacing:.04em;}
+  .vol-info{margin-left:auto; color:var(--dim); font-size:.7rem;}
+  .vol-pct{width:3.6rem; text-align:right; font-weight:700; color:var(--cyan);}
+  .vbar{height:.5rem; border-radius:.3rem; background:rgba(70,130,190,.15); overflow:hidden;}
+  .vbar i{display:block; height:100%; border-radius:.3rem; background:linear-gradient(90deg,#2b7bff,#35e6ff); transition:width .8s ease, background .5s; box-shadow:0 0 10px rgba(53,230,255,.35);}
+
+  .proc-card{flex:1.42; display:flex; flex-direction:column;}
+  .procs{flex:1; min-height:0; display:flex; flex-direction:column; justify-content:space-evenly; margin-top:.2rem;}
+  .proc{position:relative; display:flex; align-items:center; gap:.55rem; padding:.2rem .35rem; border-radius:.35rem; overflow:hidden; font-size:.8rem;}
+  .proc .bg{position:absolute; left:0; top:0; bottom:0; width:0%; background:linear-gradient(90deg, rgba(53,230,255,.16), rgba(53,230,255,.02)); transition:width .7s ease;}
+  .proc .rk{position:relative; width:1.1rem; color:var(--dim); font-family:"Roboto Mono","Consolas",monospace; font-size:.68rem;}
+  .proc .nm{position:relative; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#e6f6ff;}
+  .proc .cp{position:relative; width:4.4rem; text-align:right; color:var(--cyan); font-family:"Roboto Mono","Consolas",monospace; font-weight:700; font-size:.76rem;}
+  .proc .mm{position:relative; width:4.6rem; text-align:right; color:var(--dim); font-family:"Roboto Mono","Consolas",monospace; font-size:.72rem;}
+
+  /* 遮罩 */
+  .overlay{position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; flex-direction:column; gap:1rem;
+           background:radial-gradient(ellipse at center, rgba(6,14,28,.92), rgba(2,5,10,.98)); color:var(--txt);}
+  .overlay.show{display:flex;}
+  .spin{width:4.2rem; height:4.2rem; border-radius:50%; border:2px solid rgba(53,230,255,.15); border-top-color:var(--cyan); animation:spin 1s linear infinite; box-shadow:0 0 24px rgba(53,230,255,.25);}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .ov-title{font-size:1.4rem; letter-spacing:.3em; font-weight:700; font-family:"Roboto Mono","Consolas",monospace;}
+  .ov-sub{font-size:.85rem; color:var(--dim); letter-spacing:.18em;}
+  #lost .ov-title{color:var(--red); text-shadow:0 0 20px rgba(255,77,109,.7);}
+  #lost .spin{border-top-color:var(--red); box-shadow:0 0 24px rgba(255,77,109,.3);}
+
+  /* ---------- 页码点 ---------- */
+  .pager{display:flex; align-items:center;}
+  .pager-v{flex-direction:column; gap:.35rem;}
+  .pager-dot{appearance:none; -webkit-appearance:none; border:0; background:transparent; padding:0; margin:0;
+             width:1.7rem; height:1.7rem; display:grid; place-items:center; cursor:pointer; outline:none;}
+  .pager-dot i{display:block; width:.56rem; height:.56rem; border-radius:50%;
+               background:rgba(120,165,210,.32); border:1px solid rgba(140,200,255,.42);
+               transition:background .25s, box-shadow .25s, transform .25s, border-color .25s;}
+  .pager-dot:hover i{background:rgba(53,230,255,.55); border-color:var(--cyan);}
+  .pager-dot.on i{background:var(--cyan); border-color:var(--cyan); transform:scale(1.08);
+                  box-shadow:0 0 12px var(--cyan), 0 0 22px rgba(53,230,255,.55);}
+  .pager-pill{position:absolute; left:50%; bottom:.12rem; transform:translateX(-50%); z-index:30;
+              display:flex; align-items:center; padding:.05rem .85rem .05rem .3rem; border-radius:2rem;
+              background:rgba(6,14,28,.62); border:1px solid rgba(70,170,255,.2);}
+  .pager-pill .pager-dot{width:1.3rem; height:1.3rem;}
+  .pager-pill .pager-dot i{width:.44rem; height:.44rem;}
+  .pager-hint{font-size:.68rem; color:var(--dim); letter-spacing:.14em; margin-left:.3rem; white-space:nowrap;
+              animation:hintNudge 2.4s ease-in-out infinite;}
+  @keyframes hintNudge{50%{transform:translateX(-.22rem); color:#a9d8f5;}}
+
+  /* ---------- P1 副屏 ---------- */
+  #pg1{background:#000;}
+  body.on-p1 .scan, body.on-p1 .vignette{display:none;}
+  body.on-p1 .bg-grid, body.on-p1 .beam{animation-play-state:paused;}
+  body.on-p1 .bg-glow{display:none;}
+  .scr-stage{position:absolute; inset:0; background:#000; overflow:hidden; touch-action:none;}
+  #scrImg{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block;
+          opacity:0; transition:opacity .25s ease; touch-action:none;
+          -webkit-user-select:none; user-select:none; -webkit-user-drag:none;}
+  #scrImg.on{opacity:1;}
+  .scr-veil{position:absolute; inset:0; z-index:15; display:none; flex-direction:column; align-items:center; justify-content:center;
+            gap:.85rem; text-align:center; touch-action:none;}
+  .scr-veil.show{display:flex;}
+  #scrLoading{background:radial-gradient(ellipse at center, rgba(8,22,44,.55), rgba(0,0,0,.92));}
+  .scr-ring{position:relative; width:4.8rem; height:4.8rem; margin-bottom:.3rem;}
+  .scr-ring::before,.scr-ring::after{content:""; position:absolute; border-radius:50%; border:2px solid transparent;}
+  .scr-ring::before{inset:0; border-top-color:var(--cyan); border-right-color:rgba(53,230,255,.35); animation:spin 1s linear infinite; filter:drop-shadow(0 0 8px rgba(53,230,255,.6));}
+  .scr-ring::after{inset:.72rem; border-bottom-color:var(--magenta); border-left-color:rgba(255,77,216,.3); animation:spin 1.6s linear infinite reverse;}
+  .scr-load-t{font-size:1.05rem; letter-spacing:.34em; color:#eafaff; font-family:"Roboto Mono","Consolas",monospace; text-shadow:0 0 14px rgba(53,230,255,.55); padding-left:.34em;}
+  .scr-load-s{font-size:.72rem; letter-spacing:.26em; color:var(--dim); font-family:"Roboto Mono","Consolas",monospace;}
+  #scrFail{background:radial-gradient(ellipse at center, rgba(8,18,36,.86), rgba(0,0,0,.95));}
+  .fail-card{position:relative; min-width:24rem; max-width:38rem; padding:1.7rem 2.2rem 1.6rem; border-radius:1rem;
+             background:linear-gradient(155deg, rgba(12,26,46,.94), rgba(4,10,20,.97));
+             border:1px solid rgba(53,230,255,.34);
+             box-shadow:0 0 44px rgba(0,170,255,.14), inset 0 0 34px rgba(0,150,255,.07);
+             display:flex; flex-direction:column; align-items:center; gap:.55rem;}
+  .fail-card::before,.fail-card::after{content:""; position:absolute; width:1rem; height:1rem; pointer-events:none;}
+  .fail-card::before{left:-1px; top:-1px; border-left:2px solid var(--cyan); border-top:2px solid var(--cyan); border-top-left-radius:1rem;}
+  .fail-card::after{right:-1px; bottom:-1px; border-right:2px solid var(--cyan); border-bottom:2px solid var(--cyan); border-bottom-right-radius:1rem;}
+  .fail-ico{width:3.4rem; height:3.4rem; color:var(--amber); filter:drop-shadow(0 0 12px rgba(255,194,71,.55)); margin-bottom:.2rem;}
+  .fail-ico svg{width:100%; height:100%; display:block;}
+  .fail-title{font-size:1.32rem; font-weight:700; letter-spacing:.28em; color:#fff; font-family:"Roboto Mono","Consolas",monospace; text-shadow:0 0 16px rgba(53,230,255,.45); padding-left:.28em;}
+  .fail-err{font-size:.92rem; color:#ffd29a; letter-spacing:.05em; line-height:1.55; max-width:30rem; word-break:break-word; min-height:1em;}
+  .fail-btns{display:flex; gap:.9rem; margin-top:.85rem; flex-wrap:wrap; justify-content:center;}
+  .cbtn{appearance:none; -webkit-appearance:none; min-width:7.2rem; padding:.68rem 1.35rem; border-radius:.62rem; cursor:pointer;
+        border:1px solid rgba(120,190,255,.4); background:rgba(12,30,54,.7); color:#d9f3ff;
+        font-size:.92rem; font-weight:600; letter-spacing:.16em; font-family:inherit;
+        transition:transform .12s ease, background .18s ease, border-color .18s ease;}
+  .cbtn:active{transform:scale(.96);}
+  .cbtn.primary{border-color:rgba(53,230,255,.75); color:#f0fdff;
+        background:linear-gradient(135deg, rgba(53,230,255,.24), rgba(43,123,255,.26));
+        box-shadow:0 0 20px rgba(53,230,255,.22), inset 0 0 14px rgba(53,230,255,.12);}
+  .cbtn.primary:active{background:linear-gradient(135deg, rgba(53,230,255,.4), rgba(43,123,255,.4));}
+
+  .scr-bar{position:absolute; left:0; right:0; top:0; z-index:20; height:4.4rem; padding:0 1rem;
+           display:flex; align-items:center; justify-content:space-between; gap:.8rem;
+           pointer-events:none; opacity:1; transition:opacity .5s ease;
+           background:linear-gradient(180deg, rgba(2,6,12,.82) 0%, rgba(2,6,12,.42) 55%, rgba(2,6,12,0) 100%);}
+  .scr-bar.dim{opacity:.14;}
+  .scr-bar > *{pointer-events:none;}
+  .sbtn{pointer-events:auto; appearance:none; -webkit-appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+        height:2.6rem; padding:0 1.05rem; border-radius:.62rem; cursor:pointer;
+        border:1px solid rgba(53,230,255,.5); background:rgba(8,20,36,.74); color:#e2f8ff;
+        font-size:.9rem; font-weight:600; letter-spacing:.1em; font-family:inherit;
+        box-shadow:0 0 16px rgba(0,140,220,.16); transition:transform .12s ease, background .18s ease;}
+  .sbtn:active{transform:scale(.95); background:rgba(53,230,255,.2);}
+  .sbtn.icon{width:2.9rem; padding:0; font-size:1.25rem; letter-spacing:0;}
+  .scr-info{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); white-space:nowrap;
+            font-size:.8rem; letter-spacing:.18em; color:#9fc2df; text-shadow:0 1px 4px rgba(0,0,0,.8);}
+  .scr-info .sep{color:rgba(120,170,210,.55); margin:0 .5em;}
+  .scr-info .scr-view{color:var(--lime);}
+  .scr-menu{position:absolute; top:3.9rem; right:1rem; z-index:30; display:none; flex-direction:column; min-width:12.5rem; padding:.4rem;
+            border-radius:.75rem; border:1px solid rgba(53,230,255,.42);
+            background:linear-gradient(160deg, rgba(10,24,44,.97), rgba(4,10,20,.985));
+            box-shadow:0 14px 34px rgba(0,0,0,.6), 0 0 26px rgba(53,230,255,.14); pointer-events:auto;}
+  .scr-menu.show{display:flex;}
+  .m-item{appearance:none; -webkit-appearance:none; border:0; background:transparent; text-align:left; cursor:pointer;
+          padding:.72rem .85rem; border-radius:.5rem; color:#dff5ff; font-size:.92rem; letter-spacing:.1em; font-family:inherit;
+          display:flex; align-items:center; gap:.6rem; transition:background .15s ease;}
+  .m-item:hover{background:rgba(53,230,255,.1);}
+  .m-item:active{background:rgba(53,230,255,.22);}
+  .m-item.warn{color:#ffb0a0;}
+  .m-item .mi{width:1.05rem; height:1.05rem; flex:0 0 auto; opacity:.9;}
+  .m-item .mi svg{width:100%; height:100%; display:block;}
+  .m-sep{height:1px; background:rgba(80,150,220,.18); margin:.25rem .4rem;}
+  .scr-dots{position:absolute; right:.35rem; top:50%; transform:translateY(-50%); z-index:26; gap:.5rem; pointer-events:none;}
+  .scr-dots .pager-dot{pointer-events:auto; width:1.95rem; height:1.95rem; min-width:30px; min-height:30px;}
+  .p2-actions .pager-dot{width:1.9rem; height:1.9rem; min-width:30px; min-height:30px;}
+  .scr-left{display:flex; align-items:center; gap:.5rem;}
+  .sbtn.go{border-color:rgba(255,77,216,.62); color:#ffe6fa; box-shadow:0 0 16px rgba(255,77,216,.2), 0 0 16px rgba(0,140,220,.12);}
+  .sbtn.go:active{background:rgba(255,77,216,.22);}
+  /* 触点光圈：不拦截指针事件 */
+  .touch-layer{position:absolute; inset:0; z-index:18; pointer-events:none; overflow:hidden;}
+  .touch-ring{position:absolute; width:3.4rem; height:3.4rem; margin:-1.7rem 0 0 -1.7rem; border-radius:50%; pointer-events:none;
+              border:2px solid rgba(53,230,255,.9); background:radial-gradient(circle, rgba(53,230,255,.30), rgba(53,230,255,0) 70%);
+              box-shadow:0 0 16px rgba(53,230,255,.55), inset 0 0 10px rgba(53,230,255,.25);
+              animation:touchRing 1.5s ease-out forwards;}
+  .touch-ring.right{border-color:rgba(255,77,216,.95); background:radial-gradient(circle, rgba(255,77,216,.34), rgba(255,77,216,0) 70%); box-shadow:0 0 16px rgba(255,77,216,.6);}
+  .touch-ring.wheel{width:2.4rem; height:2.4rem; margin:-1.2rem 0 0 -1.2rem; border-color:rgba(157,255,77,.85);
+              background:radial-gradient(circle, rgba(157,255,77,.26), rgba(157,255,77,0) 70%); box-shadow:0 0 12px rgba(157,255,77,.5);}
+  @keyframes touchRing{0%{transform:scale(.45); opacity:.95} 22%{transform:scale(1.02); opacity:.85} 100%{transform:scale(1.32); opacity:0}}
+
+  /* ---------- P2 天气 + 电脑软件 ---------- */
+  #pg2{background:
+      radial-gradient(ellipse at 10% -12%, rgba(20,84,150,.36), transparent 58%),
+      radial-gradient(ellipse at 96% 110%, rgba(130,40,150,.24), transparent 56%),
+      #040810;}
+  .p2-wrap{position:absolute; inset:0; display:flex; flex-direction:column; padding:1rem 1.3rem 1.15rem; gap:.85rem;}
+  .p2-top{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0 .2rem;}
+  .p2-brand{display:flex; align-items:center; gap:.8rem; min-width:0;}
+  .p2-top .logo{width:2.5rem; height:2.5rem; font-size:1.6rem; flex:0 0 auto;}
+  .p2-title{font-size:1.3rem; font-weight:800; letter-spacing:.14em; color:#fff; font-family:"Roboto Mono","Consolas",monospace; line-height:1.12; white-space:nowrap;}
+  .p2-title i{color:var(--magenta); font-style:normal; margin:0 .15em; text-shadow:0 0 12px rgba(255,77,216,.8);}
+  .p2-title em{color:var(--cyan); font-style:normal; text-shadow:0 0 14px rgba(53,230,255,.55);}
+  .p2-sub{font-size:.7rem; color:var(--dim); letter-spacing:.2em; margin-top:.22rem; white-space:nowrap;}
+  .p2-actions{display:flex; align-items:center; gap:.9rem;}
+  .ghost-btn{appearance:none; -webkit-appearance:none; display:inline-flex; align-items:center; gap:.4rem; padding:.5rem 1rem; border-radius:.65rem;
+             border:1px solid rgba(53,230,255,.42); background:rgba(10,26,46,.65); color:#d9f6ff; cursor:pointer;
+             font-size:.86rem; letter-spacing:.12em; font-family:inherit; transition:background .18s ease, transform .12s ease;}
+  .ghost-btn:active{transform:scale(.95); background:rgba(53,230,255,.18);}
+  .p2-main{flex:1; min-height:0; display:flex; gap:.9rem;}
+
+  /* 左：天气卡 */
+  .w-card{flex:0 0 40%; min-width:0; display:flex; flex-direction:column; padding:1.25rem 1.5rem 1.2rem; gap:.85rem;
+          border-radius:16px; overflow:hidden;
+          background:linear-gradient(152deg, rgba(13,32,60,.82), rgba(4,10,22,.92));}
+  .w-card::before,.a-card::before{border-top-left-radius:16px;}
+  .w-card::after,.a-card::after{border-bottom-right-radius:16px;}
+  .w-head{flex:0 0 auto; display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;}
+  .w-city{font-size:1.8rem; font-weight:800; letter-spacing:.08em; color:#fff; line-height:1.1; text-shadow:0 0 18px rgba(53,230,255,.4); white-space:nowrap;}
+  .w-city small{font-size:.78rem; font-weight:500; color:var(--dim); margin-left:.55rem; letter-spacing:.08em; text-shadow:none;}
+  .w-date{font-size:.8rem; color:var(--dim); letter-spacing:.16em; margin-top:.38rem; white-space:nowrap;}
+  .w-upd{flex:0 0 auto; font-size:.72rem; color:var(--dim); letter-spacing:.1em; white-space:nowrap; padding-top:.3rem;
+         font-family:"Roboto Mono","Consolas","Microsoft YaHei",monospace;}
+  .w-upd b{color:#cfefff; font-weight:700;}
+  .w-hero{position:relative; flex:1 1 auto; min-height:0; display:flex; align-items:center; gap:.6rem 1rem; overflow:hidden;}
+  .w-hero::before{content:""; position:absolute; left:1.2rem; top:50%; width:17rem; height:17rem; margin:-8.5rem 0 0 -1.2rem; border-radius:50%; pointer-events:none;
+                  background:radial-gradient(circle, rgba(53,230,255,.13), rgba(53,230,255,.035) 46%, transparent 68%);}
+  .w-hero::after{content:""; position:absolute; left:1.2rem; top:50%; width:13.6rem; height:13.6rem; margin:-6.8rem 0 0 -1.2rem; border-radius:50%; pointer-events:none;
+                 border:1px dashed rgba(53,230,255,.18); animation:rayRot 70s linear infinite;}
+  .w-ico{position:relative; z-index:1; flex:0 0 auto; width:9.6rem; height:9.6rem; display:grid; place-items:center;}
+  .w-temp,.w-desc-box{position:relative; z-index:1;}
+  .w-ico::before{content:""; position:absolute; inset:6%; border-radius:50%; background:radial-gradient(circle, rgba(53,230,255,.26), rgba(53,230,255,.05) 55%, transparent 70%); filter:blur(4px);}
+  .w-ico svg{position:relative; width:100%; height:100%; display:block; overflow:visible;}
+  .w-temp{flex:0 0 auto; display:flex; align-items:flex-start; font-family:"Roboto Mono","Consolas",monospace; font-weight:800; line-height:.86;
+          font-size:clamp(7.2rem, 8vw, 9rem); letter-spacing:-.04em; color:#fff;
+          text-shadow:0 0 30px rgba(53,230,255,.55), 0 0 2px rgba(255,255,255,.85);}
+  .w-temp .deg{font-size:clamp(2.9rem, 3.1vw, 3.5rem); margin-top:.36rem; margin-left:.08em; color:var(--cyan); text-shadow:0 0 16px rgba(53,230,255,.75); letter-spacing:0;}
+  .w-desc-box{min-width:0; display:flex; flex-direction:column; gap:.35rem; overflow:hidden;}
+  .w-desc{font-size:1.5rem; font-weight:700; color:#eafaff; letter-spacing:.1em; white-space:normal; line-height:1.2; text-shadow:0 0 14px rgba(53,230,255,.3);}
+  .w-range{font-size:.8rem; color:var(--dim); letter-spacing:.06em; white-space:normal; line-height:1.35;}
+  .w-metrics{flex:0 0 auto; display:grid; grid-template-columns:repeat(4, 1fr); gap:.55rem;}
+  .wm{min-width:0; background:rgba(8,20,38,.62); border:1px solid rgba(70,150,230,.18); border-radius:.7rem; padding:.55rem .62rem .5rem;
+      display:flex; flex-direction:column; gap:.24rem;}
+  .wm-k{font-size:.68rem; color:var(--dim); letter-spacing:.2em;}
+  .wm-v{font-size:1.02rem; font-weight:700; color:#eafaff; font-family:"Roboto Mono","Consolas","Microsoft YaHei",monospace; white-space:nowrap;}
+  .wm:nth-child(1) .wm-v{color:var(--amber);} .wm:nth-child(2) .wm-v{color:var(--cyan);}
+  .wm:nth-child(3) .wm-v{color:var(--lime);}  .wm:nth-child(4) .wm-v{color:var(--magenta);}
+  .w-fore{flex:0 0 auto; display:grid; grid-template-columns:repeat(4, 1fr); gap:.55rem;}
+  .fore{min-width:0; background:rgba(8,20,38,.55); border:1px solid rgba(70,150,230,.16); border-radius:.7rem; padding:.5rem .25rem .45rem;
+        display:flex; flex-direction:column; align-items:center; gap:.28rem;}
+  .fore-w{font-size:.74rem; color:var(--dim); letter-spacing:.12em;}
+  .fore-i{width:2.5rem; height:2.5rem; display:grid; place-items:center;}
+  .fore-i svg{width:100%; height:100%; display:block; overflow:visible;}
+  .fore-t{display:flex; gap:.42rem; align-items:baseline; font-family:"Roboto Mono","Consolas",monospace; font-size:.8rem;}
+  .fore-t b{color:#eafaff; font-weight:700;}
+  .fore-t span{color:var(--dim);}
+  .fore.ghost{opacity:.42;}
+  .w-foot{display:none; flex:0 0 auto; align-items:center; gap:.75rem; min-height:1.7rem; font-size:.78rem; letter-spacing:.05em; color:#ffcf9a; flex-wrap:wrap;}
+  .w-card.is-empty .w-foot{display:flex;}
+  .w-card.is-loading .w-foot{color:var(--dim);}
+  .w-card.is-loading #wRetry{display:none;}
+  .w-card.is-empty .w-ico{opacity:.42; filter:grayscale(.55);}
+  .w-card.is-empty #wTemp{color:#5d7e9f; text-shadow:none;}
+  .w-card.is-empty .w-desc{color:#a9c6e0;}
+  #wMsg{font-family:"Roboto Mono","Consolas","Microsoft YaHei",monospace; word-break:break-word;}
+
+  /* 天气图标动效 */
+  @keyframes rayRot{to{transform:rotate(360deg)}}
+  @keyframes sunPulse{0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(.9); opacity:.76}}
+  .sun-rays{animation:rayRot 20s linear infinite; transform-origin:60px 60px;}
+  .sun-rays.sm{transform-origin:82px 40px; animation-duration:26s;}
+  .sun-halo{animation:rayRot 44s linear infinite reverse; transform-origin:60px 60px;}
+  .sun-core{animation:sunPulse 3.4s ease-in-out infinite; transform-origin:60px 60px;}
+  .sun-core.sm{transform-origin:82px 40px;}
+  .ico-cloud{animation:cloudFloat 4.6s ease-in-out infinite;}
+  @keyframes cloudFloat{50%{transform:translateY(-2.6px)}}
+  .ico-rain line{animation:rainFall 1.05s linear infinite; opacity:.85;}
+  .ico-rain line:nth-child(2){animation-delay:.26s;}
+  .ico-rain line:nth-child(3){animation-delay:.52s;}
+  .ico-rain line:nth-child(4){animation-delay:.78s;}
+  @keyframes rainFall{0%{transform:translate(1px,-5px); opacity:0} 25%{opacity:1} 100%{transform:translate(-4px,9px); opacity:0}}
+  .ico-drizzle line{animation:drizFall 1.5s linear infinite; opacity:.85;}
+  .ico-drizzle line:nth-child(2){animation-delay:.5s;}
+  .ico-drizzle line:nth-child(3){animation-delay:1s;}
+  @keyframes drizFall{0%{transform:translateY(-3px); opacity:0} 30%{opacity:1} 100%{transform:translateY(6px); opacity:0}}
+  .ico-snow circle{animation:snowFall 2.8s linear infinite;}
+  .ico-snow circle:nth-child(2){animation-delay:.95s;}
+  .ico-snow circle:nth-child(3){animation-delay:1.9s;}
+  @keyframes snowFall{0%{transform:translateY(-5px); opacity:0} 25%{opacity:1} 100%{transform:translateY(11px); opacity:0}}
+  .ico-fog line{animation:fogDrift 3.4s ease-in-out infinite alternate;}
+  .ico-fog line:nth-child(2){animation-delay:-1.1s;}
+  .ico-fog line:nth-child(3){animation-delay:-2.2s;}
+  @keyframes fogDrift{from{transform:translateX(-6px)} to{transform:translateX(6px)}}
+  .ico-bolt{animation:boltFlash 2.6s linear infinite; filter:drop-shadow(0 0 6px rgba(255,224,102,.85));}
+  @keyframes boltFlash{0%,84%,100%{opacity:1} 86%{opacity:.25} 88%{opacity:1} 90%{opacity:.3} 92%{opacity:1}}
+
+  /* 右：电脑软件 */
+  .a-card{flex:1 1 0; min-width:0; display:flex; flex-direction:column; padding:1.05rem 1.15rem .85rem; border-radius:16px;}
+  .ap-head{flex:0 0 auto; display:flex; align-items:center; gap:.7rem;}
+  .ap-title{font-size:1.15rem; font-weight:700; letter-spacing:.14em; color:#eaf9ff; white-space:nowrap;}
+  .ap-title::before{content:"▍"; color:var(--magenta); margin-right:.3rem; text-shadow:0 0 10px var(--magenta);}
+  .ap-tag{font-size:.66rem; letter-spacing:.22em; color:var(--dim); white-space:nowrap;}
+  .ap-count{margin-left:auto; font-size:.8rem; color:var(--cyan); letter-spacing:.08em; font-family:"Roboto Mono","Consolas","Microsoft YaHei",monospace; white-space:nowrap;}
+  .ap-body{position:relative; flex:1; min-height:0; display:flex; margin-top:.7rem;}
+  .ap-grid{flex:1; display:grid; grid-template-columns:repeat(auto-fill, minmax(6.9rem, 1fr)); grid-auto-rows:max-content; gap:.7rem .45rem;
+           align-content:start; overflow-y:auto; overflow-x:hidden; padding:.2rem .35rem .4rem .2rem;
+           -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;
+           scrollbar-width:thin; scrollbar-color:rgba(53,230,255,.35) transparent;}
+  .ap-grid::-webkit-scrollbar{width:6px;}
+  .ap-grid::-webkit-scrollbar-track{background:rgba(70,130,190,.08); border-radius:3px;}
+  .ap-grid::-webkit-scrollbar-thumb{background:rgba(53,230,255,.32); border-radius:3px;}
+  .ap-tile{appearance:none; -webkit-appearance:none; border:0; background:transparent; display:flex; flex-direction:column; align-items:center;
+           gap:.5rem; padding:.65rem .25rem .55rem; border-radius:.9rem; cursor:pointer; color:inherit; font:inherit; font-family:inherit;
+           transition: background .18s ease, transform .12s ease; -webkit-tap-highlight-color:transparent;}
+  .ap-tile:hover{background:rgba(53,230,255,.07);}
+  .ap-tile:active{transform:scale(.93); background:rgba(53,230,255,.13);}
+  .ap-tile.busy{pointer-events:none; opacity:.82;}
+  .ap-ico{position:relative; flex:0 0 auto; width:3.8rem; height:3.8rem; border-radius:1.05rem; display:grid; place-items:center; overflow:hidden;
+          background:linear-gradient(150deg, rgba(16,34,60,.9), rgba(6,14,28,.92)); border:1px solid rgba(70,160,240,.22);
+          box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 0 12px rgba(53,230,255,.06);}
+  .ap-ico img{width:100%; height:100%; object-fit:contain; padding:.34rem; display:block; pointer-events:none; -webkit-user-drag:none;}
+  .ap-badge{width:100%; height:100%; display:grid; place-items:center; border-radius:inherit; font-size:1.55rem; font-weight:800; color:#04121f;
+            font-family:"Roboto Mono","Consolas","Microsoft YaHei","PingFang SC",sans-serif; text-shadow:0 1px 0 rgba(255,255,255,.35);}
+  .ap-tile.busy .ap-ico::before{content:""; position:absolute; inset:0; background:rgba(4,10,20,.74); z-index:1;}
+  .ap-tile.busy .ap-ico::after{content:""; position:absolute; inset:.9rem; z-index:2; border-radius:50%;
+            border:2px solid rgba(53,230,255,.25); border-top-color:var(--cyan); animation:spin .8s linear infinite;}
+  .ap-name{font-size:.8rem; line-height:1.25; color:#d9eeff; text-align:center; max-width:100%; letter-spacing:.02em; word-break:break-word;
+           display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  .ap-state{position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:.65rem;
+            text-align:center; padding:1rem; color:var(--dim); font-size:.86rem; letter-spacing:.08em;}
+  .ap-state .st-spin{width:2.6rem; height:2.6rem; border-radius:50%; border:2px solid rgba(53,230,255,.15); border-top-color:var(--cyan); animation:spin 1s linear infinite; box-shadow:0 0 18px rgba(53,230,255,.2);}
+  .ap-state .st-title{font-size:1.05rem; color:#d7efff; letter-spacing:.18em; font-weight:600; font-family:"Roboto Mono","Consolas","Microsoft YaHei",monospace;}
+  .ap-state .st-sub{font-size:.78rem; color:var(--dim); max-width:26rem; word-break:break-word; line-height:1.5; letter-spacing:.04em;}
+  .mini-btn{appearance:none; -webkit-appearance:none; padding:.42rem 1.05rem; border-radius:.55rem; cursor:pointer;
+            border:1px solid rgba(53,230,255,.5); background:rgba(20,60,100,.35); color:#dff7ff;
+            font-size:.8rem; letter-spacing:.12em; font-family:inherit; transition:transform .12s ease, background .18s ease;}
+  .mini-btn:active{transform:scale(.95); background:rgba(53,230,255,.2);}
+
+  .toast{position:absolute; left:50%; bottom:1.7rem; z-index:40; transform:translate(-50%, .9rem); opacity:0; pointer-events:none;
+         padding:.68rem 1.35rem; border-radius:2rem; background:rgba(6,16,30,.94); border:1px solid rgba(53,230,255,.6);
+         color:#eafaff; font-size:.92rem; letter-spacing:.08em; white-space:nowrap; max-width:80vw; overflow:hidden; text-overflow:ellipsis;
+         box-shadow:0 0 26px rgba(53,230,255,.28), 0 8px 22px rgba(0,0,0,.5);
+         transition: opacity .22s ease, transform .22s ease;}
+  .toast.show{opacity:1; transform:translate(-50%, 0);}
+  .toast.err{border-color:rgba(255,77,109,.75); color:#ffc2cc; box-shadow:0 0 26px rgba(255,77,109,.26), 0 8px 22px rgba(0,0,0,.5);}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow g1"></div><div class="bg-glow g2"></div><div class="bg-glow g3"></div>
+<div class="beam"></div>
+<div class="vignette"></div>
+<div class="scan"></div>
+
+<div id="track">
+
+  <!-- ==================== P0 · 监控 ==================== -->
+  <section class="page" id="pg0" aria-label="主机监控">
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo"><span>◈</span></div>
+          <div>
+            <div class="brand-title">NEXUS<i>//</i><em>MONITOR</em></div>
+            <div class="brand-sub">HOST · <b id="hostName">-----</b> &nbsp;·&nbsp; <span id="hostOs">---</span></div>
+          </div>
+        </div>
+        <div class="clock">
+          <div class="clock-time" id="clock">--:--:--</div>
+          <div class="clock-date" id="date">----</div>
+        </div>
+        <div class="linkbox">
+          <div class="lat">延迟 <b id="lat">--</b> ms</div>
+          <div class="chip" id="linkChip"><i class="dot"></i><span id="linkText">LINK</span></div>
+        </div>
+      </header>
+
+      <section class="row r-gauges">
+        <div class="panel gauge" data-k="cpu">
+          <div class="p-head"><span class="p-title">CPU</span><span class="p-tag">PROCESSOR</span></div>
+          <div class="ringbox">
+            <canvas id="gCpu"></canvas>
+            <div class="ring-mid"><div class="ring-val"><span id="vCpu">0</span><small>%</small></div><div class="ring-lbl">负载</div></div>
+          </div>
+          <div class="g-sub" id="subCpu">--</div>
+        </div>
+        <div class="panel gauge" data-k="gpu">
+          <div class="p-head"><span class="p-title">GPU</span><span class="p-tag">GRAPHICS</span></div>
+          <div class="ringbox">
+            <canvas id="gGpu"></canvas>
+            <div class="ring-mid"><div class="ring-val"><span id="vGpu">0</span><small>%</small></div><div class="ring-lbl" id="gpuLbl">最忙引擎</div></div>
+          </div>
+          <div class="g-sub" id="subGpu">--</div>
+        </div>
+        <div class="panel gauge" data-k="mem">
+          <div class="p-head"><span class="p-title">RAM</span><span class="p-tag">MEMORY</span></div>
+          <div class="ringbox">
+            <canvas id="gMem"></canvas>
+            <div class="ring-mid"><div class="ring-val"><span id="vMem">0</span><small>%</small></div><div class="ring-lbl">内存占用</div></div>
+          </div>
+          <div class="g-sub" id="subMem">--</div>
+        </div>
+        <div class="panel sys">
+          <div class="p-head"><span class="p-title">SYS</span><span class="p-tag">STATUS</span></div>
+          <div class="uptime">
+            <div class="cap">UPTIME · 已运行</div>
+            <div class="big" id="uptime">--</div>
+          </div>
+          <div class="krow"><span class="k">CPU 频率</span><span class="v cy" id="kFreq">--</span></div>
+          <div class="krow"><span class="k" id="kGtempLbl">独显温度</span><span class="v mg" id="kGtemp">--</span></div>
+          <div class="krow"><span class="k" id="kGpowLbl">独显功耗</span><span class="v mg" id="kGpow">--</span></div>
+          <div class="krow"><span class="k">进程数</span><span class="v cy" id="kNproc">--</span></div>
+          <div class="krow"><span class="k">宿主电池</span><span class="v lm" id="kBatt">--</span></div>
+        </div>
+      </section>
+
+      <section class="row r-charts">
+        <div class="panel chart-card">
+          <div class="p-head">
+            <span class="p-title">负载历史</span><span class="p-tag">60 SEC TREND</span>
+            <div class="legend">
+              <span><i style="background:#35e6ff;box-shadow:0 0 8px #35e6ff"></i>CPU</span>
+              <span><i style="background:#ff4dd8;box-shadow:0 0 8px #ff4dd8"></i>GPU</span>
+              <span><i style="background:#9dff4d;box-shadow:0 0 8px #9dff4d"></i>内存</span>
+            </div>
+          </div>
+          <div class="cvs-wrap"><canvas id="histCv"></canvas></div>
+        </div>
+        <div class="panel net-card">
+          <div class="p-head"><span class="p-title">网络吞吐</span><span class="p-tag">NETWORK</span></div>
+          <div class="net-big">
+            <div class="n dl"><em>▼</em><b id="netDown">0</b><small id="netDownU">KB/s</small></div>
+            <div class="n ul"><em>▲</em><b id="netUp">0</b><small id="netUpU">KB/s</small></div>
+          </div>
+          <div class="cvs-wrap"><canvas id="netCv"></canvas></div>
+        </div>
+      </section>
+
+      <section class="row r-bottom">
+        <div class="panel cores-card">
+          <div class="p-head"><span class="p-title">核心负载</span><span class="p-tag">PER CORE</span></div>
+          <div class="cores" id="cores"></div>
+        </div>
+        <div class="panel disk-card">
+          <div class="p-head"><span class="p-title">磁盘</span><span class="p-tag">STORAGE</span></div>
+          <div class="io-row"><span class="r">读 <b id="dRead">0 KB/s</b></span><span class="w">写 <b id="dWrite">0 KB/s</b></span></div>
+          <div class="vols" id="vols"></div>
+        </div>
+        <div class="panel proc-card">
+          <div class="p-head"><span class="p-title">进程 TOP</span><span class="p-tag">CPU 排行</span><span class="p-right" id="procCount"></span></div>
+          <div class="procs" id="procs"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pager-pill" id="pager0" aria-label="页面切换">
+      <button type="button" class="pager-dot" data-page="0" aria-label="监控页" title="监控"><i></i></button>
+      <button type="button" class="pager-dot" data-page="1" aria-label="副屏页" title="副屏"><i></i></button>
+      <button type="button" class="pager-dot" data-page="2" aria-label="天气与软件页" title="天气与软件"><i></i></button>
+      <span class="pager-hint">‹ 左滑副屏</span>
+    </div>
+  </section>
+
+  <!-- ==================== P1 · 副屏 ==================== -->
+  <section class="page" id="pg1" aria-label="副屏">
+    <div class="scr-stage" id="scrStage">
+      <img id="scrImg" alt="副屏画面" draggable="false">
+    </div>
+
+    <div class="scr-veil" id="scrLoading">
+      <div class="scr-ring"></div>
+      <div class="scr-load-t">正在连接副屏</div>
+      <div class="scr-load-s">SECOND SCREEN · STARTING STREAM ...</div>
+    </div>
+
+    <div class="scr-veil" id="scrFail">
+      <div class="fail-card">
+        <div class="fail-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 L22.3 20.4 H1.7 Z"/><line x1="12" y1="9.6" x2="12" y2="14.6"/><circle cx="12" cy="17.4" r=".9" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div class="fail-title" id="scrFailTitle">副屏未就绪</div>
+        <div class="fail-err" id="scrErr"></div>
+        <div class="fail-btns">
+          <button type="button" class="cbtn primary" id="scrRetry">重试</button>
+          <button type="button" class="cbtn" id="scrBack0">返回监控</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="scr-bar" id="scrBar">
+      <div class="scr-left">
+        <button type="button" class="sbtn" id="btnBackP0">◀ 监控</button>
+        <button type="button" class="sbtn go" id="btnGoP2">软件 ›</button>
+      </div>
+      <div class="scr-info mono">SECOND SCREEN<span class="sep">·</span><span id="scrSpec">1920×1200</span><span class="sep">·</span><span id="scrFps">20 fps</span><span class="scr-view" id="scrView"></span></div>
+      <button type="button" class="sbtn icon" id="btnMenu" aria-label="副屏菜单">⋮</button>
+    </header>
+
+    <div class="touch-layer" id="scrTouch"></div>
+
+    <div class="scr-menu" id="scrMenu">
+      <button type="button" class="m-item" id="menRe"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.35-5.66"/><polyline points="20 4 20 9.2 14.8 9.2"/></svg></span>重连画面</button>
+      <button type="button" class="m-item warn" id="menStop"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>停止副屏</button>
+      <div class="m-sep"></div>
+      <button type="button" class="m-item" id="menBack0"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg></span>返回监控</button>
+    </div>
+
+    <div class="pager pager-v scr-dots" id="pager1" aria-label="页面切换">
+      <button type="button" class="pager-dot" data-page="0" aria-label="监控页" title="监控"><i></i></button>
+      <button type="button" class="pager-dot" data-page="1" aria-label="副屏页" title="副屏"><i></i></button>
+      <button type="button" class="pager-dot" data-page="2" aria-label="天气与软件页" title="天气与软件"><i></i></button>
+    </div>
+  </section>
+
+  <!-- ==================== P2 · 天气 + 电脑软件 ==================== -->
+  <section class="page" id="pg2" aria-label="天气与电脑软件">
+    <div class="p2-wrap">
+      <header class="p2-top">
+        <div class="p2-brand">
+          <div class="logo"><span>◈</span></div>
+          <div>
+            <div class="p2-title">NEXUS<i>//</i><em>WEATHER &amp; APPS</em></div>
+            <div class="p2-sub">HOME DECK · 天气与电脑软件快捷启动</div>
+          </div>
+        </div>
+        <div class="p2-actions">
+          <button type="button" class="ghost-btn" id="btnGoP1">‹ 副屏</button>
+          <div class="pager" id="pager2" aria-label="页面切换">
+            <button type="button" class="pager-dot" data-page="0" aria-label="监控页" title="监控"><i></i></button>
+            <button type="button" class="pager-dot" data-page="1" aria-label="副屏页" title="副屏"><i></i></button>
+            <button type="button" class="pager-dot" data-page="2" aria-label="天气与软件页" title="天气与软件"><i></i></button>
+          </div>
+        </div>
+      </header>
+
+      <main class="p2-main">
+        <section class="panel w-card is-empty is-loading" id="wCard" aria-label="天气">
+          <div class="w-head">
+            <div>
+              <div class="w-city"><span id="wCity">天气</span><small id="wRegion"></small></div>
+              <div class="w-date" id="wDate">----</div>
+            </div>
+            <div class="w-upd">更新于 <b id="wUpd">--:--</b></div>
+          </div>
+          <div class="w-hero">
+            <div class="w-ico" id="wIcon"></div>
+            <div class="w-temp"><span id="wTemp">--</span><span class="deg">°</span></div>
+            <div class="w-desc-box">
+              <div class="w-desc" id="wDesc">--</div>
+              <div class="w-range" id="wRange"></div>
+            </div>
+          </div>
+          <div class="w-metrics">
+            <div class="wm"><span class="wm-k">体感</span><span class="wm-v" id="wFeels">--</span></div>
+            <div class="wm"><span class="wm-k">湿度</span><span class="wm-v" id="wHum">--</span></div>
+            <div class="wm"><span class="wm-k">风速</span><span class="wm-v" id="wWind">--</span></div>
+            <div class="wm"><span class="wm-k">风向</span><span class="wm-v" id="wDir">--</span></div>
+          </div>
+          <div class="w-fore" id="wFore"></div>
+          <div class="w-foot"><span id="wMsg"></span><button type="button" class="mini-btn" id="wRetry">重试</button></div>
+        </section>
+
+        <section class="panel a-card" aria-label="电脑软件">
+          <div class="ap-head">
+            <span class="ap-title">电脑软件 · 一点即开</span>
+            <span class="ap-tag">PC LAUNCHPAD</span>
+            <span class="ap-count" id="apCount">···</span>
+          </div>
+          <div class="ap-body">
+            <div class="ap-grid" id="apGrid"></div>
+            <div class="ap-state" id="apState"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast"></div>
+  </section>
+
+</div>
+
+<div id="boot" class="overlay show">
+  <div class="spin"></div>
+  <div class="ov-title">正在建立链路</div>
+  <div class="ov-sub">CONNECTING TO HOST AGENT ...</div>
+</div>
+<div id="lost" class="overlay">
+  <div class="spin"></div>
+  <div class="ov-title">连接已断开</div>
+  <div class="ov-sub">LINK LOST · 请重新连接电脑</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var MAXPTS = 240;   /* 0.25 秒一个点 → 窗口 60 秒 */
+  var curPage = 0;    /* 当前页：0 监控 / 1 副屏 / 2 天气+软件 */
+
+  /* ================= 数据缓存 ================= */
+  var hist = { cpu: [], gpu: [], mem: [] };
+  var netH = { down: [], up: [] };
+  var latest = null;
+  var failCount = 0;
+  var dead = false;
+
+  /* ================= Canvas 适配 ================= */
+  function fitCanvas(cv){
+    var r = cv.getBoundingClientRect();
+    var w = Math.max(1, Math.round(r.width * DPR));
+    var h = Math.max(1, Math.round(r.height * DPR));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    return { w: r.width, h: r.height, ctx: ctx };
+  }
+
+  /* ================= 环形仪表盘 ================= */
+  var RINGS = {
+    cpu: { cv: "gCpu", c1: "#35e6ff", c2: "#2b7bff", glow: "rgba(53,230,255,.9)" },
+    gpu: { cv: "gGpu", c1: "#ff4dd8", c2: "#9a5cff", glow: "rgba(255,77,216,.9)" },
+    mem: { cv: "gMem", c1: "#9dff4d", c2: "#00ffa3", glow: "rgba(157,255,77,.85)" }
+  };
+  var gauges = {};
+  Object.keys(RINGS).forEach(function(k){
+    var d = RINGS[k];
+    var cv = $(d.cv);
+    gauges[k] = { cv: cv, val: 0, target: 0, c1: d.c1, c2: d.c2, glow: d.glow, hot: false };
+  });
+
+  function drawGauge(g, t){
+    var f = fitCanvas(g.cv);
+    var ctx = f.ctx, w = f.w, h = f.h;
+    if (w < 10) return;
+    ctx.clearRect(0, 0, w, h);
+    var cx = w / 2, cy = h / 2;
+    var R = Math.min(w, h) * 0.375;
+    var A0 = Math.PI * 0.75, SWEEP = Math.PI * 1.5;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    /* 外圈刻度 */
+    var n = 60;
+    for (var i = 0; i <= n; i++) {
+      var a = A0 + SWEEP * i / n;
+      var big = (i % 5 === 0);
+      var r1 = R * 1.115, r2 = R * (big ? 1.20 : 1.16);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+      var lit = (i / n) <= g.val / 100;
+      ctx.strokeStyle = lit ? "rgba(190,240,255,.78)" : "rgba(90,140,180,.26)";
+      ctx.lineWidth = big ? 1.7 : 1;
+      ctx.stroke();
+    }
+
+    /* 底弧 */
+    ctx.lineWidth = R * 0.105;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(70,130,190,.16)";
+    ctx.beginPath();
+    ctx.arc(0, 0, R, A0, A0 + SWEEP);
+    ctx.stroke();
+
+    /* 装饰旋转环 */
+    ctx.save();
+    ctx.rotate(t * 0.00022);
+    ctx.setLineDash([R * 0.055, R * 0.10]);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "rgba(130,210,255,.26)";
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.rotate(-t * 0.00036);
+    ctx.setLineDash([R * 0.02, R * 0.16]);
+    ctx.lineWidth = R * 0.028;
+    ctx.strokeStyle = "rgba(130,210,255,.10)";
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.58, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    /* 数值弧 */
+    var v = Math.max(0, Math.min(100, g.val));
+    if (v > 0.3) {
+      var a1 = A0 + SWEEP * v / 100;
+      var grad;
+      try {
+        grad = ctx.createConicGradient(A0, 0, 0);
+        grad.addColorStop(0, g.c1);
+        grad.addColorStop(0.75, g.c2);
+        grad.addColorStop(1, g.c2);
+      } catch (e) { grad = g.c1; }
+      ctx.lineWidth = R * 0.105;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = g.hot ? "#ff4d6d" : grad;
+      ctx.shadowColor = g.hot ? "rgba(255,77,109,.9)" : g.glow;
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.arc(0, 0, R, A0, a1);
+      ctx.stroke();
+      /* 弧端点亮点 */
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(Math.cos(a1) * R, Math.sin(a1) * R, R * 0.032, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.shadowBlur = 0;
+  }
+
+  /* 环形仪表盘每秒重绘 30 次即可，省一半 GPU 开销；离开 P0 时不再重绘 */
+  var _lastGaugeDraw = 0;
+  function frame(t){
+    requestAnimationFrame(frame);
+    if (curPage !== 0) return;
+    if (t - _lastGaugeDraw < 30) return;
+    _lastGaugeDraw = t;
+    Object.keys(gauges).forEach(function(k){
+      var g = gauges[k];
+      g.val += (g.target - g.val) * 0.13;
+      drawGauge(g, t);
+    });
+  }
+  requestAnimationFrame(frame);
+
+  /* ================= 数字渐变 ================= */
+  function tweenNum(el, to, digits){
+    if (!el) return;
+    var from = (typeof el._v === "number") ? el._v : 0;
+    el._v = to;
+    var t0 = performance.now(), dur = 260;
+    if (el._raf) cancelAnimationFrame(el._raf);
+    function step(t){
+      var k = Math.min(1, (t - t0) / dur);
+      k = 1 - Math.pow(1 - k, 3);
+      el.textContent = (from + (to - from) * k).toFixed(digits);
+      if (k < 1) el._raf = requestAnimationFrame(step);
+    }
+    el._raf = requestAnimationFrame(step);
+  }
+
+  /* ================= 工具 ================= */
+  function fmtBps(bps){
+    if (bps == null || isNaN(bps)) return ["0", "B/s"];
+    if (bps >= 1048576) return [(bps / 1048576).toFixed(1), "MB/s"];
+    if (bps >= 1024) return [(bps / 1024).toFixed(0), "KB/s"];
+    return [Math.round(bps).toString(), "B/s"];
+  }
+  function fmtUptime(s){
+    s = Math.floor(s || 0);
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    function p(x){ return (x < 10 ? "0" : "") + x; }
+    return (d > 0 ? d + "d " : "") + p(h) + ":" + p(m) + ":" + p(sec);
+  }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function num(v){
+    if (v === null || v === undefined || v === "") return null;
+    var n = (typeof v === "number") ? v : parseFloat(v);
+    return isFinite(n) ? n : null;
+  }
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function nowMs(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  /* ================= 历史曲线 ================= */
+  function drawHistory(){
+    var f = fitCanvas($("histCv"));
+    var ctx = f.ctx, w = f.w, h = f.h;
+    if (w < 10 || h < 10) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var padL = 30, padR = 8, padT = 8, padB = 6;
+    var cw = w - padL - padR, ch = h - padT - padB;
+
+    /* 网格 + 纵轴标签 */
+    ctx.font = "9px 'Roboto Mono', monospace";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (var v = 0; v <= 100; v += 25) {
+      var y = padT + ch * (1 - v / 100);
+      ctx.strokeStyle = v === 0 ? "rgba(110,180,240,.35)" : "rgba(90,160,220,.12)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = "rgba(130,170,205,.7)";
+      ctx.fillText(v + "", padL - 6, y);
+    }
+    /* 纵向时间刻度 */
+    for (var gx = 0; gx <= 6; gx++) {
+      var x = padL + cw * gx / 6;
+      ctx.strokeStyle = "rgba(90,160,220,.07)";
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ch); ctx.stroke();
+    }
+
+    var series = [
+      { arr: hist.gpu, c: "#ff4dd8", glow: "rgba(255,77,216,.9)" },
+      { arr: hist.mem, c: "#9dff4d", glow: "rgba(157,255,77,.85)" },
+      { arr: hist.cpu, c: "#35e6ff", glow: "rgba(53,230,255,.9)" }
+    ];
+
+    series.forEach(function(s){
+      var arr = s.arr, n = arr.length;
+      if (n < 1) return;
+      function px(i){ return padL + cw * (i / (MAXPTS - 1)); }
+      function py(val){ return padT + ch * (1 - clamp(val, 0, 100) / 100); }
+
+      /* 渐变填充 */
+      var grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+      grad.addColorStop(0, hexA(s.c, 0.30));
+      grad.addColorStop(1, hexA(s.c, 0.0));
+      ctx.beginPath();
+      ctx.moveTo(px(Math.max(0, MAXPTS - n)), py(arr[0]));
+      for (var i = 1; i < n; i++) ctx.lineTo(px(MAXPTS - n + i), py(arr[i]));
+      ctx.lineTo(px(MAXPTS - 1), padT + ch);
+      ctx.lineTo(px(Math.max(0, MAXPTS - n)), padT + ch);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      /* 折线 */
+      ctx.beginPath();
+      ctx.moveTo(px(Math.max(0, MAXPTS - n)), py(arr[0]));
+      for (var j = 1; j < n; j++) ctx.lineTo(px(MAXPTS - n + j), py(arr[j]));
+      ctx.strokeStyle = s.c;
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = "round";
+      ctx.shadowColor = s.glow;
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      /* 末端亮点 */
+      var lx = px(MAXPTS - 1), ly = py(arr[n - 1]);
+      ctx.beginPath(); ctx.arc(lx, ly, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff"; ctx.shadowColor = s.glow; ctx.shadowBlur = 10; ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    /* 底部时间标签 */
+    ctx.font = "9px 'Roboto Mono', monospace";
+    ctx.fillStyle = "rgba(130,170,205,.65)";
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left"; ctx.fillText("-60s", padL, h - 1);
+    ctx.textAlign = "right"; ctx.fillText("NOW", w - padR, h - 1);
+  }
+
+  function hexA(hex, a){
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+
+  /* ================= 网络图 ================= */
+  function drawNet(){
+    var f = fitCanvas($("netCv"));
+    var ctx = f.ctx, w = f.w, h = f.h;
+    if (w < 10 || h < 10) return;
+    ctx.clearRect(0, 0, w, h);
+
+    var padL = 8, padR = 8, padT = 6, padB = 16;
+    var cw = w - padL - padR, ch = h - padT - padB;
+    var mid = padT + ch / 2;
+
+    var mx = 1024;
+    netH.down.forEach(function(v){ if (v > mx) mx = v; });
+    netH.up.forEach(function(v){ if (v > mx) mx = v; });
+    mx = mx * 1.12;
+
+    /* 中线 + 基线 */
+    ctx.strokeStyle = "rgba(110,180,240,.32)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, mid); ctx.lineTo(w - padR, mid); ctx.stroke();
+    ctx.strokeStyle = "rgba(90,160,220,.10)";
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(w - padR, padT); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, padT + ch); ctx.lineTo(w - padR, padT + ch); ctx.stroke();
+
+    function px(i){ return padL + cw * (i / (MAXPTS - 1)); }
+
+    function drawArea(arr, dir, color, fillA){
+      var n = arr.length;
+      if (n < 1) return;
+      var off = MAXPTS - n;
+      var grad = ctx.createLinearGradient(0, dir > 0 ? padT : padT + ch, 0, mid);
+      grad.addColorStop(0, hexA(color, fillA));
+      grad.addColorStop(1, hexA(color, 0.02));
+      ctx.beginPath();
+      ctx.moveTo(px(off), mid);
+      for (var i = 0; i < n; i++) {
+        var yy = mid - dir * (arr[i] / mx) * (ch / 2);
+        ctx.lineTo(px(off + i), yy);
+      }
+      ctx.lineTo(px(off + n - 1), mid);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      for (var j = 0; j < n; j++) {
+        var y2 = mid - dir * (arr[j] / mx) * (ch / 2);
+        if (j === 0) ctx.moveTo(px(off + j), y2); else ctx.lineTo(px(off + j), y2);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = hexA(color, .9);
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    drawArea(netH.down, 1, "#35e6ff", 0.28);
+    drawArea(netH.up, -1, "#ffc247", 0.24);
+
+    /* 峰值标注 */
+    var lab = fmtBps(mx / 1.12);
+    ctx.font = "9px 'Roboto Mono', monospace";
+    ctx.fillStyle = "rgba(130,170,205,.6)";
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("▼ " + lab[0] + " " + lab[1], padL + 2, padT + 1);
+  }
+
+  /* ================= 核心条 ================= */
+  var coreBuilt = 0;
+  function renderCores(per){
+    var box = $("cores");
+    if (coreBuilt !== per.length) {
+      var html = "";
+      for (var i = 0; i < per.length; i++) {
+        html += '<div class="core"><div class="core-val">0</div><div class="core-bar"><i></i></div><div class="core-id">C' + i + '</div></div>';
+      }
+      box.innerHTML = html;
+      coreBuilt = per.length;
+    }
+    for (var j = 0; j < per.length; j++) {
+      var el = box.children[j];
+      var v = per[j];
+      el.querySelector(".core-val").textContent = Math.round(v);
+      var fill = el.querySelector("i");
+      fill.style.height = Math.max(3, v) + "%";
+      if (v > 85) fill.style.background = "linear-gradient(180deg,#ff4d6d,#c9184a)";
+      else if (v > 60) fill.style.background = "linear-gradient(180deg,#ffc247,#ff8a1f)";
+      else fill.style.background = "linear-gradient(180deg,#35e6ff,#2b7bff)";
+    }
+  }
+
+  /* ================= 进程列表 ================= */
+  function renderProcs(top){
+    var box = $("procs");
+    var mxCpu = 1;
+    top.forEach(function(p){ if (p.cpu > mxCpu) mxCpu = p.cpu; });
+    var html = "";
+    top.forEach(function(p, i){
+      var w = clamp(p.cpu / mxCpu * 100, 0, 100);
+      html += '<div class="proc"><div class="bg" style="width:' + w.toFixed(1) + '%"></div>' +
+              '<span class="rk">' + (i + 1) + '</span>' +
+              '<span class="nm">' + esc(p.name) + '</span>' +
+              '<span class="cp">' + p.cpu.toFixed(1) + '%</span>' +
+              '<span class="mm">' + fmtMB(p.mem) + '</span></div>';
+    });
+    box.innerHTML = html;
+  }
+  function fmtMB(mb){
+    if (mb >= 1024) return (mb / 1024).toFixed(2) + " GB";
+    return mb.toFixed(0) + " MB";
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+
+  /* ================= 磁盘卷 ================= */
+  function renderVols(vols){
+    var html = "";
+    vols.forEach(function(v){
+      var color = v.pct > 88 ? "linear-gradient(90deg,#c9184a,#ff4d6d)" : (v.pct > 70 ? "linear-gradient(90deg,#ff8a1f,#ffc247)" : "linear-gradient(90deg,#2b7bff,#35e6ff)");
+      var pctColor = v.pct > 88 ? "var(--red)" : (v.pct > 70 ? "var(--amber)" : "var(--cyan)");
+      html += '<div class="vol"><div class="vol-top"><span class="vol-name">' + esc(v.name) + '</span>' +
+              '<span class="vol-info">' + v.used.toFixed(1) + ' / ' + v.total.toFixed(0) + ' GB</span>' +
+              '<span class="vol-pct" style="color:' + pctColor + '">' + v.pct.toFixed(0) + '%</span></div>' +
+              '<div class="vbar"><i style="width:' + clamp(v.pct, 0, 100) + '%;background:' + color + '"></i></div></div>';
+    });
+    $("vols").innerHTML = html;
+  }
+
+  /* ================= 渲染一帧数据 ================= */
+  function render(d){
+    latest = d;
+
+    /* 头部 */
+    $("hostName").textContent = d.host || "PC";
+    $("hostOs").textContent = d.os || "";
+
+    /* CPU */
+    var cpu = d.cpu || {};
+    gauges.cpu.target = cpu.total || 0;
+    gauges.cpu.hot = (cpu.total || 0) > 88;
+    tweenNum($("vCpu"), cpu.total || 0, 0);
+    $("subCpu").innerHTML = (d.cpu_name || "").replace(/\(R\)|\(TM\)|CPU|@.*$/g, "").trim() + " · <b>" + d.cores + "</b> 线程";
+    $("kFreq").textContent = cpu.freq ? (cpu.freq / 1000).toFixed(2) + " GHz" : "--";
+    renderCores(cpu.per || []);
+
+    /* GPU */
+    var g = d.gpu;
+    var ENG = { "3D": "3D 渲染", "VideoDecode": "视频解码", "VideoEncode": "视频编码", "Copy": "拷贝", "Compute": "计算", "Other": "其他" };
+    var ENGS = { "3D": "3D", "VideoDecode": "解码", "VideoEncode": "编码", "Copy": "拷贝", "Compute": "计算", "Other": "其他" };
+    function shortName(n){
+      return String(n || "GPU").replace(/Intel\(R\)/gi, "").replace(/NVIDIA|GeForce|Graphics/gi, "").replace(/\s+/g, " ").trim() || "GPU";
+    }
+    var hwName = shortName(g && g.name);      /* 独显（NVML/nvidia-smi）的名字 */
+    if (g && g.util != null) {
+      gauges.gpu.target = g.util;
+      gauges.gpu.hot = g.util > 88;
+      tweenNum($("vGpu"), g.util, 0);
+      var ads = (g.adapters && g.adapters.length) ? g.adapters : null;
+      /* 圆环数值是“最忙的那块显卡”的读数，把卡名 + 引擎直接写在圆环里 */
+      var utilName = g.util_gpu || (ads ? ads[0].name : "") || hwName;
+      $("gpuLbl").textContent = shortName(utilName) + (g.engine ? " · " + (ENGS[g.engine] || g.engine) : "");
+      var sub = "";
+      if (ads) {
+        sub = ads.map(function(a){
+          var tag = (a.vram_mb > 512) ? "独显" : "核显";
+          var e = a.engine ? " " + (ENGS[a.engine] || a.engine) : "";
+          return tag + " " + shortName(a.name) + e + " <b>" + (a.util || 0).toFixed(0) + "%</b>";
+        }).join(" · ");
+      } else {
+        sub = shortName(g.name) + (g.engine ? " · <b>" + (ENG[g.engine] || g.engine) + "</b>" : "");
+      }
+      $("subGpu").innerHTML = sub;
+      /* 右边温度 / 功耗来自 NVML，是独显的读数，标签里写清卡名 */
+      $("kGtempLbl").textContent = hwName + " 温度";
+      $("kGpowLbl").textContent = hwName + " 功耗";
+      $("kGtemp").textContent = g.temp != null ? g.temp.toFixed(0) + " °C" : "--";
+      $("kGpow").textContent = g.power != null ? g.power.toFixed(1) + (g.power_limit != null ? " / " + g.power_limit.toFixed(0) + " W" : " W") : "--";
+    } else {
+      gauges.gpu.target = 0;
+      tweenNum($("vGpu"), 0, 0);
+      $("gpuLbl").textContent = "未检测到显卡";
+      $("subGpu").textContent = "未检测到显卡";
+      $("kGtempLbl").textContent = "独显温度";
+      $("kGpowLbl").textContent = "独显功耗";
+      $("kGtemp").textContent = "--";
+      $("kGpow").textContent = "--";
+    }
+
+    /* 内存 */
+    var m = d.mem || {};
+    gauges.mem.target = m.pct || 0;
+    gauges.mem.hot = (m.pct || 0) > 90;
+    tweenNum($("vMem"), m.pct || 0, 0);
+    $("subMem").innerHTML = "<b>" + (m.used || 0).toFixed(1) + " / " + (m.total || 0).toFixed(1) + " GB</b> 已用";
+
+    /* 系统卡 */
+    $("uptime").textContent = fmtUptime(d.uptime);
+    $("kNproc").textContent = d.nproc != null ? d.nproc : "--";
+    if (d.batt) {
+      $("kBatt").textContent = d.batt.pct + "%" + (d.batt.plugged ? " ⚡" : "");
+    } else {
+      $("kBatt").textContent = "--";
+    }
+
+    /* 历史序列 */
+    hist.cpu.push(cpu.total || 0);
+    hist.gpu.push(g && g.util != null ? g.util : 0);
+    hist.mem.push(m.pct || 0);
+    [hist.cpu, hist.gpu, hist.mem].forEach(function(a){ if (a.length > MAXPTS) a.shift(); });
+
+    var net = d.net || {};
+    netH.down.push(net.down || 0);
+    netH.up.push(net.up || 0);
+    if (netH.down.length > MAXPTS) netH.down.shift();
+    if (netH.up.length > MAXPTS) netH.up.shift();
+
+    var dd = fmtBps(net.down);
+    $("netDown").textContent = dd[0]; $("netDownU").textContent = dd[1];
+    var uu = fmtBps(net.up);
+    $("netUp").textContent = uu[0]; $("netUpU").textContent = uu[1];
+
+    /* 磁盘 */
+    var dk = d.disk || {};
+    var r = fmtBps(dk.read), wr = fmtBps(dk.write);
+    $("dRead").textContent = r[0] + " " + r[1];
+    $("dWrite").textContent = wr[0] + " " + wr[1];
+    renderVols(dk.vols || []);
+
+    /* 进程 */
+    renderProcs(d.top || []);
+    $("procCount").textContent = "共 " + (d.nproc || 0) + " 个";
+
+    /* 不在 P0 时跳过高开销的曲线重绘，返回 P0 时补画 */
+    if (curPage === 0) { drawHistory(); drawNet(); }
+  }
+
+  /* ================= 时钟 ================= */
+  var WEEK = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+  function tickClock(){
+    var t = new Date();
+    function p(x){ return (x < 10 ? "0" : "") + x; }
+    $("clock").textContent = p(t.getHours()) + ":" + p(t.getMinutes()) + ":" + p(t.getSeconds());
+    $("date").textContent = t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "  " + WEEK[t.getDay()];
+  }
+  tickClock();
+  setInterval(tickClock, 500);
+
+  /* ================= 链路状态 ================= */
+  function setLink(ok){
+    var chip = $("linkChip");
+    chip.classList.toggle("off", !ok);
+    $("linkText").textContent = ok ? "LINK ONLINE" : "LINK LOST";
+  }
+
+  /* ================= 轮询 ================= */
+  var firstOk = false;
+  function poll(){
+    if (dead) return;
+    var t0 = performance.now();
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 2000);
+    fetch("/api/stats", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function(d){
+        clearTimeout(timer);
+        var lat = Math.round(performance.now() - t0);
+        failCount = 0;
+        setLink(true);
+        $("lat").textContent = lat;
+        if (!firstOk) {
+          firstOk = true;
+          $("boot").classList.remove("show");
+        }
+        render(d);
+      })
+      .catch(function(){
+        clearTimeout(timer);
+        failCount++;
+        if (failCount >= 2) onLost();
+      });
+  }
+
+  var lostAt = 0;
+  function onLost(){
+    if (dead) return;
+    setLink(false);
+    if (curPage === 1) closeP1();      /* 断连时停流并收尾 */
+    $("lost").classList.add("show");
+    if (!lostAt) {
+      lostAt = Date.now();
+      var iv = setInterval(function(){
+        if (Date.now() - lostAt > 2400) {
+          clearInterval(iv);
+          dead = true;
+          if (window.Android && window.Android.exit) { window.Android.exit(); }
+        }
+      }, 200);
+    }
+  }
+
+  setInterval(poll, 250);
+  poll();
+
+  window.addEventListener("resize", function(){
+    if (latest && curPage === 0) { drawHistory(); drawNet(); }
+  });
+
+  /* =====================================================================
+     三页横向轨道 · 翻页 · 手势
+     ===================================================================== */
+  var track = $("track");
+  var dots = Array.prototype.slice.call(document.querySelectorAll(".pager-dot"));
+  var swipeGuardAt = 0;   /* 刚触发滑动手势后的极短窗口内忽略 click，避免误触圆点 / 软件 tile */
+
+  function setActiveDot(n){
+    dots.forEach(function(d){
+      var on = (+d.getAttribute("data-page") === n);
+      d.classList.toggle("on", on);
+      if (on) d.setAttribute("aria-current", "page"); else d.removeAttribute("aria-current");
+    });
+  }
+  dots.forEach(function(d){
+    d.addEventListener("click", function(e){
+      e.stopPropagation();
+      if (Date.now() - swipeGuardAt < 450) return;
+      goPage(+d.getAttribute("data-page"));
+    });
+  });
+
+  function goPage(n, instant){
+    if (dead) return;
+    n = clamp(Math.round(+n || 0), 0, 2);
+    if (n === curPage && !instant) return;
+    var prev = curPage;
+    curPage = n;
+    if (instant) track.classList.add("noanim");
+    track.style.transform = "translateX(" + (-n * 100) + "vw)";
+    if (instant) { void track.offsetWidth; track.classList.remove("noanim"); }
+    setActiveDot(n);
+    document.body.classList.toggle("on-p1", n === 1);
+    if (prev === 1 && n !== 1) closeP1();
+    if (prev === 2 && n !== 2) onLeaveP2();
+    if (n === 0) { if (latest) { drawHistory(); drawNet(); } }
+    else if (n === 1) openP1();
+    else if (n === 2) onEnterP2();
+  }
+
+  /* 键盘翻页（桌面调试） */
+  window.addEventListener("keydown", function(e){
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") { goPage(curPage + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { goPage(curPage - 1); e.preventDefault(); }
+    else if (e.key === "Escape") { closeMenu(); }
+  });
+
+  /* P0：任意处左滑 → P1（dx<-50 且横向主导） */
+  (function(){
+    var act = null;
+    $("pg0").addEventListener("pointerdown", function(e){
+      if (dead) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (act) return;
+      act = { id: e.pointerId, sx: e.clientX, sy: e.clientY };
+    });
+    window.addEventListener("pointermove", function(e){
+      if (!act || e.pointerId !== act.id) return;
+      var dx = e.clientX - act.sx, dy = e.clientY - act.sy;
+      if (dx < -50 && Math.abs(dx) > Math.abs(dy) * 1.4) { act = null; swipeGuardAt = Date.now(); goPage(1); }
+    });
+    function up(e){ if (act && e.pointerId === act.id) act = null; }
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  })();
+
+  /* =====================================================================
+     P1 · 副屏
+     ===================================================================== */
+  var scrImg = $("scrImg");
+  var scrStage = $("scrStage");
+  var p1State = "idle";        /* idle | starting | live | error | stopped */
+  var p1Token = 0;
+  var imgReady = false;
+  var p1LoadTimer = 0, p1StatusTimer = 0, p1BarTimer = 0, statBusy = false;
+
+  function scShow(id, on){ var el = $(id); if (el) el.classList.toggle("show", !!on); }
+
+  function fetchJSON(url, opts, timeoutMs){
+    opts = opts || {};
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var o = { method: opts.method || "GET", cache: "no-store" };
+    if (opts.headers) o.headers = opts.headers;
+    if (opts.body != null) o.body = opts.body;
+    if (opts.keepalive) o.keepalive = true;
+    if (ctrl) o.signal = ctrl.signal;
+    return new Promise(function(resolve, reject){
+      var settled = false;
+      var to = setTimeout(function(){
+        if (settled) return;
+        if (ctrl) { try { ctrl.abort(); } catch(e){} }
+      }, timeoutMs || 8000);
+      fetch(url, o).then(function(r){
+        return r.text().then(function(txt){
+          var d = null;
+          try { d = JSON.parse(txt); } catch(e){}
+          return { status: r.status, ok: r.ok, data: d };
+        });
+      }).then(function(res){
+        if (settled) return;
+        settled = true; clearTimeout(to);
+        resolve(res);
+      }, function(err){
+        if (settled) return;
+        settled = true; clearTimeout(to);
+        var e2 = new Error("network");
+        if (err && (err.name === "AbortError" || /abort/i.test(String(err.message || "")))) e2.aborted = true;
+        reject(e2);
+      });
+    });
+  }
+
+  function setFailText(title, msg){
+    $("scrFailTitle").textContent = title || "副屏未就绪";
+    $("scrErr").textContent = msg || "";
+  }
+
+  function clearScreenImg(){
+    var img = scrImg;
+    img.onload = null; img.onerror = null;
+    img.classList.remove("on");
+    imgReady = false;
+    try { img.src = ""; } catch(e){}
+    try { img.removeAttribute("src"); } catch(e){}
+  }
+
+  function applyScreenStatus(d){
+    if (!d || typeof d !== "object") return;
+    var w = num(d.width), h = num(d.height), v = num(d.viewers);
+    if (w && h && w > 0 && h > 0) $("scrSpec").textContent = Math.round(w) + "×" + Math.round(h);
+    /* 帧率口径：优先实测 fps_actual；未采集时显示 -- fps；旧接口缺字段回退目标 fps（默认 20）。
+       静止画面只有 5fps 保活属正常，仍按实测值显示。 */
+    var txt;
+    if (d.capturing === false) txt = "-- fps";
+    else {
+      var fa = num(d.fps_actual);
+      if (!fa || fa <= 0) fa = num(d.fps);      /* 取不到或为 0 → 回退目标 fps */
+      if (!fa || fa <= 0) fa = 20;
+      txt = Math.round(fa) + " fps";
+    }
+    $("scrFps").textContent = txt;
+    $("scrView").textContent = (v && v > 0) ? " · VIEWERS " + Math.round(v) : "";
+  }
+
+  function statusTick(){
+    if (statBusy || p1State === "idle" || curPage !== 1) return;
+    statBusy = true;
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var to = setTimeout(function(){ if (ctrl) { try { ctrl.abort(); } catch(e){} } }, 2500);
+    fetch("/api/screen/status", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        clearTimeout(to); statBusy = false;
+        if (curPage === 1 && p1State !== "idle" && d && typeof d === "object") applyScreenStatus(d);
+      })
+      .catch(function(){ clearTimeout(to); statBusy = false; });
+  }
+  function stopStatusPoll(){ if (p1StatusTimer) { clearInterval(p1StatusTimer); p1StatusTimer = 0; } }
+  function startStatusPoll(){ stopStatusPoll(); statusTick(); p1StatusTimer = setInterval(statusTick, 3000); }
+
+  /* 控制条：几秒后降到低透明度，触摸再亮起 */
+  function wakeBar(){
+    var bar = $("scrBar");
+    if (!bar) return;
+    bar.classList.remove("dim");
+    clearTimeout(p1BarTimer);
+    p1BarTimer = setTimeout(function(){
+      if (curPage === 1 && !$("scrMenu").classList.contains("show")) bar.classList.add("dim");
+    }, 4200);
+  }
+  function hideMenu(){ var m = $("scrMenu"); if (m) m.classList.remove("show"); }
+  function closeMenu(){
+    var m = $("scrMenu");
+    if (m && m.classList.contains("show")) {
+      m.classList.remove("show");
+      if (curPage === 1) wakeBar();
+    }
+  }
+
+  function openP1(){
+    if (p1State === "live" || p1State === "starting") { startStatusPoll(); wakeBar(); return; }
+    p1Start();
+  }
+
+  function p1Start(){
+    p1Token++;
+    var tok = p1Token;
+    clearTimeout(p1LoadTimer); p1LoadTimer = 0;
+    clearScreenImg();
+    releaseAll();
+    hideMenu();
+    p1State = "starting";
+    imgReady = false;
+    $("scrRetry").textContent = "重试";
+    setFailText("副屏未就绪", "");
+    scShow("scrFail", false);
+    scShow("scrLoading", true);
+    wakeBar();
+    startStatusPoll();
+    fetchJSON("/api/screen/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }, 20000)
+      .then(function(res){
+        if (tok !== p1Token || curPage !== 1) return;
+        var d = res.data;
+        if (d && typeof d === "object") applyScreenStatus(d);
+        if (d && d.ok) { p1Live(tok); return; }
+        var msg;
+        if (res.status === 404) msg = "副屏服务未部署（404）";
+        else if (res.status === 503) msg = (d && d.error) ? String(d.error) : "副屏服务暂不可用（503）";
+        else msg = (d && d.error) ? String(d.error) : "副屏启动失败（HTTP " + res.status + "）";
+        if (d && d.driver_installed === false && msg.indexOf("驱动") < 0) msg = "虚拟显示驱动未安装";
+        p1Fail(msg);
+      }, function(err){
+        if (tok !== p1Token || curPage !== 1) return;
+        p1Fail(err && err.aborted ? "启动副屏超时，请重试" : "无法连接主机服务");
+      });
+  }
+
+  function p1Live(tok){
+    p1State = "live";
+    imgReady = false;
+    var img = scrImg;
+    img.onload = function(){
+      if (tok !== p1Token || p1State !== "live") return;
+      imgReady = true;                 /* 首帧到达后才允许发送触摸输入 */
+      clearTimeout(p1LoadTimer); p1LoadTimer = 0;
+      img.classList.add("on");
+      scShow("scrLoading", false);
+      scShow("scrFail", false);
+    };
+    var errDone = false;
+    img.onerror = function(){
+      if (errDone || tok !== p1Token || p1State !== "live" || imgReady) return;
+      errDone = true;
+      /* 首帧前被拒（如 503 并发已满 / 采集未起）：查一次 status 给出更准确的原因 */
+      fetchJSON("/api/screen/status", {}, 2500).then(function(res){
+        if (tok !== p1Token || curPage !== 1 || p1State !== "live" || imgReady) return;
+        var d = res.data, msg = "画面流连接失败，请检查副屏采集服务";
+        if (d && typeof d === "object") {
+          var v = num(d.viewers), mx = num(d.max_viewers);
+          if (mx === null || mx <= 0) mx = 2;
+          if (v !== null && v >= mx) msg = "同时观看已达上限（" + Math.round(v) + "/" + Math.round(mx) + " 路），请稍后重试";
+          else if (d.ok === false && d.error) msg = String(d.error);
+          else if (d.active === false) msg = "虚拟显示器未就绪，请点击重试";
+        }
+        p1Fail(msg);
+      }, function(){
+        if (tok !== p1Token || curPage !== 1 || p1State !== "live" || imgReady) return;
+        p1Fail("画面流连接失败，请检查副屏采集服务");
+      });
+    };
+    img.src = "/screen.mjpg?t=" + Date.now();
+    clearTimeout(p1LoadTimer);
+    p1LoadTimer = setTimeout(function(){
+      if (tok !== p1Token || p1State !== "live") return;
+      if (imgReady || img.naturalWidth > 0) {
+        imgReady = true; img.classList.add("on"); scShow("scrLoading", false);
+        return;
+      }
+      p1Fail("等待画面超时，虚拟显示器可能未就绪");
+    }, 9000);
+  }
+
+  function p1Fail(msg, title){
+    p1Token++;
+    clearTimeout(p1LoadTimer); p1LoadTimer = 0;
+    clearScreenImg();
+    releaseAll();
+    hideMenu();
+    p1State = "error";
+    imgReady = false;
+    $("scrRetry").textContent = "重试";
+    setFailText(title || "副屏未就绪", msg || "未知错误");
+    scShow("scrLoading", false);
+    scShow("scrFail", true);
+    wakeBar();
+  }
+
+  function p1Stop(){
+    p1Token++;
+    clearTimeout(p1LoadTimer); p1LoadTimer = 0;
+    clearScreenImg();
+    releaseAll();
+    hideMenu();
+    p1State = "stopped";
+    imgReady = false;
+    setFailText("副屏已停止", "虚拟显示器已移除 · 可随时重新启动");
+    $("scrRetry").textContent = "启动副屏";
+    scShow("scrLoading", false);
+    scShow("scrFail", true);
+    wakeBar();
+    fetchJSON("/api/screen/stop", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", keepalive: true }, 8000)
+      .then(function(res){
+        if (curPage !== 1 || p1State !== "stopped") return;
+        var d = res.data;
+        if (d && typeof d === "object") {
+          applyScreenStatus(d);
+          if (d.ok === false && d.error) setFailText("副屏已停止", "虚拟显示器已移除 · " + String(d.error));
+        }
+      }, function(){
+        if (curPage !== 1 || p1State !== "stopped") return;
+        setFailText("副屏已停止", "虚拟显示器已移除 · 停止请求未获响应");
+      });
+  }
+
+  function closeP1(){
+    p1Token++;
+    clearTimeout(p1LoadTimer); p1LoadTimer = 0;
+    clearTimeout(p1BarTimer); p1BarTimer = 0;
+    stopStatusPoll();
+    releaseAll();
+    clearScreenImg();
+    hideMenu();
+    scShow("scrLoading", false);
+    scShow("scrFail", false);
+    $("scrRetry").textContent = "重试";
+    p1State = "idle";
+    imgReady = false;
+  }
+
+  /* ---- 触摸输入（Pointer Events） ---- */
+  var ptrs = {};        /* pointerId -> {x,y} */
+  var gest = null;      /* 单指手势 */
+  var scrollG = null;   /* 双指滚动 */
+  var lpTimer = 0;
+  var lastWakeMove = 0;
+  var nav = null;       /* 边缘翻页手势 */
+  var swallowPtr = -1;  /* 用于关闭菜单的那次点击不发给电脑 */
+  var RELEASE_PT = { x: .5, y: .5 };
+
+  function clearLPTimer(){ if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } }
+
+  function p1Reset(){
+    clearLPTimer();
+    ptrs = {}; gest = null; scrollG = null;
+  }
+
+  /* ---- 触点光圈（最多同时 2 个，纯视觉反馈，不阻塞指针事件） ---- */
+  var rings = [];
+  function spawnRing(cx, cy, kind){
+    var layer = $("scrTouch");
+    if (!layer || curPage !== 1) return;
+    while (rings.length >= 2) {
+      var old = rings.shift();
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+    }
+    var lr = layer.getBoundingClientRect();
+    var d = document.createElement("div");
+    d.className = "touch-ring" + (kind ? " " + kind : "");
+    d.style.left = (cx - lr.left) + "px";
+    d.style.top = (cy - lr.top) + "px";
+    layer.appendChild(d);
+    rings.push(d);
+    var removed = false;
+    function rm(){
+      if (removed) return;
+      removed = true;
+      if (d.parentNode) d.parentNode.removeChild(d);
+      var i = rings.indexOf(d);
+      if (i >= 0) rings.splice(i, 1);
+    }
+    d.addEventListener("animationend", rm);
+    setTimeout(rm, 1800);
+  }
+  var lastWheelRing = 0;
+  function wheelRing(cx, cy){
+    var t = nowMs();
+    if (t - lastWheelRing < 110) return;
+    lastWheelRing = t;
+    spawnRing(cx, cy, "wheel");
+  }
+
+  /* 松开任何已按下的鼠标键（pointercancel / blur / 切页 / 断连 / 第二指落下） */
+  function releaseAll(){
+    var g = gest;
+    scrollG = null;
+    if (g && g.dragging && !g.consumed) {
+      var pt = (typeof g.lx === "number" && typeof g.ly === "number") ? { x: g.lx, y: g.ly } : RELEASE_PT;
+      sendInputRaw({ t: "up", x: pt.x, y: pt.y, button: "left" });
+    }
+    p1Reset();
+  }
+
+  function sendInputRaw(o){
+    if (dead) return;
+    try {
+      var f = fetch("/api/input", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(o),
+        keepalive: true
+      });
+      if (f && f.catch) f.catch(function(){});   /* 400/409 等一律静默 */
+    } catch(e){}
+  }
+
+  function sendInput(o){
+    /* 仅在 P1 实时画面且首帧已到达时发送；其他情况静默丢弃 */
+    if (dead || curPage !== 1 || p1State !== "live" || !imgReady) return;
+    sendInputRaw(o);
+  }
+
+  /* 按 img 实际内容区（object-fit: contain 扣掉黑边）归一化到 0..1 */
+  function mapXY(clientX, clientY, clampOut){
+    var img = scrImg;
+    if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+    var r = img.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    var ar = img.naturalWidth / img.naturalHeight;
+    var dw = r.width, dh = r.width / ar;
+    if (dh > r.height) { dh = r.height; dw = r.height * ar; }
+    var ox = r.left + (r.width - dw) / 2, oy = r.top + (r.height - dh) / 2;
+    var x = (clientX - ox) / dw, y = (clientY - oy) / dh;
+    if (!clampOut) {
+      if (x < 0 || x > 1 || y < 0 || y > 1) return null;   /* 黑边内不发送输入 */
+      return { x: x, y: y };
+    }
+    return { x: clamp(x, 0, 1), y: clamp(y, 0, 1) };
+  }
+
+  function abandonSingle(sendUp){
+    clearLPTimer();
+    var g = gest;
+    if (!g) return;
+    gest = null;
+    if (g.dragging && sendUp && !g.consumed) sendInput({ t: "up", x: g.lx, y: g.ly, button: "left" });
+  }
+
+  function onImgDown(e){
+    if (dead || p1State !== "live" || !imgReady || curPage !== 1) return;
+    if (e.pointerId === swallowPtr) return;
+    if (nav && nav.id === e.pointerId) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if ($("scrMenu").classList.contains("show")) { closeMenu(); return; }
+    e.preventDefault();
+    try { scrImg.setPointerCapture(e.pointerId); } catch(ex){}
+    if (e.pointerId in ptrs) return;
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(ptrs);
+    spawnRing(e.clientX, e.clientY);
+    if (ids.length === 1) {
+      scrollG = null;
+      clearLPTimer();
+      var p = mapXY(e.clientX, e.clientY, false);
+      var g = {
+        id: e.pointerId, sx: e.clientX, sy: e.clientY, px: e.clientX, py: e.clientY,
+        ox: p ? p.x : null, oy: p ? p.y : null,
+        dragging: false, consumed: (p === null),
+        lastMove: 0, lx: p ? p.x : 0, ly: p ? p.y : 0
+      };
+      gest = g;
+      if (p) {
+        /* 按住 ≥550ms 未移动 → 右键 tap，并标记已消费，抬起不再发任何事件 */
+        lpTimer = setTimeout(function(){
+          lpTimer = 0;
+          if (gest !== g || g.dragging || g.consumed || p1State !== "live" || !imgReady) return;
+          if (!(g.id in ptrs)) return;
+          sendInput({ t: "tap", x: g.ox, y: g.oy, button: "right" });
+          spawnRing(g.px, g.py, "right");
+          g.consumed = true;
+        }, 550);
+      }
+    } else if (ids.length === 2) {
+      /* 第二指落下：若已发出 down 先补 up，再进入双指滚动 */
+      clearLPTimer();
+      abandonSingle(true);
+      var a = ptrs[ids[0]], b = ptrs[ids[1]];
+      scrollG = { ids: [Number(ids[0]), Number(ids[1])], lastAvg: (a.y + b.y) / 2, acc: 0 };
+    }
+  }
+
+  function onImgMove(e){
+    if (!(e.pointerId in ptrs)) return;
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (curPage === 1) {
+      var tW = nowMs();
+      if (tW - lastWakeMove > 400 && $("scrBar").classList.contains("dim")) { lastWakeMove = tW; wakeBar(); }
+    }
+    if (p1State !== "live" || !imgReady) return;
+    if (scrollG) {
+      if (scrollG.ids.indexOf(e.pointerId) < 0) return;
+      var pa = ptrs[scrollG.ids[0]], pb = ptrs[scrollG.ids[1]];
+      if (!pa || !pb) return;
+      var avg = (pa.y + pb.y) / 2;
+      var dyp = scrollG.lastAvg - avg;      /* 手指上滑 → dyp > 0 → dy > 0 */
+      scrollG.lastAvg = avg;
+      scrollG.acc += dyp;
+      var guard = 0;
+      while (Math.abs(scrollG.acc) >= 40 && guard++ < 8) {
+        var sgn = scrollG.acc > 0 ? 1 : -1;
+        scrollG.acc -= sgn * 40;
+        var pm = mapXY((pa.x + pb.x) / 2, avg, true);
+        if (pm) {
+          sendInput({ t: "wheel", x: pm.x, y: pm.y, dy: sgn * 120 });
+          wheelRing((pa.x + pb.x) / 2, avg);
+        }
+      }
+      return;
+    }
+    var g = gest;
+    if (!g || e.pointerId !== g.id || g.consumed) return;
+    var dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+    if (!g.dragging) {
+      if (dx * dx + dy * dy <= 36) return;     /* 6px 阈值内不算拖拽 */
+      g.dragging = true;
+      clearLPTimer();
+      sendInput({ t: "down", x: g.ox, y: g.oy, button: "left" });
+      var pm1 = mapXY(e.clientX, e.clientY, true);
+      if (pm1) { g.lx = pm1.x; g.ly = pm1.y; g.lastMove = nowMs(); sendInput({ t: "move", x: pm1.x, y: pm1.y }); }
+      return;
+    }
+    var tn = nowMs();
+    if (tn - g.lastMove < 28) return;          /* ≈30ms 节流 */
+    var pm2 = mapXY(e.clientX, e.clientY, true);
+    if (pm2) { g.lx = pm2.x; g.ly = pm2.y; g.lastMove = tn; sendInput({ t: "move", x: pm2.x, y: pm2.y }); }
+  }
+
+  function onImgUp(e){
+    if (!(e.pointerId in ptrs)) return;
+    var cancelled = (e.type === "pointercancel");
+    delete ptrs[e.pointerId];
+    try { scrImg.releasePointerCapture(e.pointerId); } catch(ex){}
+    if (scrollG) {
+      if (scrollG.ids.indexOf(e.pointerId) >= 0) {
+        scrollG = null;
+        if (gest) gest.consumed = true;
+      }
+      return;
+    }
+    var g = gest;
+    if (!g || e.pointerId !== g.id) return;
+    clearLPTimer();
+    gest = null;
+    if (g.consumed || !imgReady) return;
+    if (g.dragging) {
+      /* 包含 pointercancel：只要发出过 down，就必须补一次 up */
+      var pm = cancelled ? null : mapXY(e.clientX, e.clientY, true);
+      sendInput({ t: "up", x: pm ? pm.x : g.lx, y: pm ? pm.y : g.ly, button: "left" });
+      return;
+    }
+    if (cancelled) return;
+    if (g.ox !== null) sendInput({ t: "tap", x: g.ox, y: g.oy });
+  }
+
+  scrImg.addEventListener("pointerdown", onImgDown);
+  scrImg.addEventListener("pointermove", onImgMove);
+  scrImg.addEventListener("pointerup", onImgUp);
+  scrImg.addEventListener("pointercancel", onImgUp);
+  scrImg.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  scrImg.addEventListener("dragstart", function(e){ e.preventDefault(); });
+  /* 桌面调试：鼠标滚轮也能滚虚拟屏 */
+  scrImg.addEventListener("wheel", function(e){
+    if (p1State !== "live" || !imgReady || curPage !== 1) return;
+    e.preventDefault();
+    var pm = mapXY(e.clientX, e.clientY, true);
+    if (!pm) return;
+    sendInput({ t: "wheel", x: pm.x, y: pm.y, dy: e.deltaY < 0 ? 120 : -120 });
+    wheelRing(e.clientX, e.clientY);
+  }, { passive: false });
+
+  /* 失焦 / 隐藏：补发 up，避免电脑端鼠标一直按着 */
+  function onBlurRelease(){
+    if (gest || scrollG || nav || Object.keys(ptrs).length) {
+      nav = null;
+      releaseAll();
+    }
+  }
+  window.addEventListener("blur", onBlurRelease);
+  document.addEventListener("visibilitychange", function(){ if (document.hidden) onBlurRelease(); });
+
+  /* ---- P1 边缘翻页：右缘 64px 内左滑 → P2；左缘 64px 内右滑 → P0 ----
+     （真机上贴边 28px 会落进安卓系统边缘返回手势区导致 pointermove 被截走，故放宽到 64px） ---- */
+  $("pg1").addEventListener("pointerdown", function(e){
+    if (dead || curPage !== 1 || nav) return;
+    if ($("scrMenu").classList.contains("show")) return;   /* 菜单打开时这一次点击只用于关闭菜单 */
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    var t = e.target;
+    if (t && t.closest && t.closest("button")) return;
+    var W = window.innerWidth || 1600;
+    var side = null;
+    if (e.clientX <= 64) side = "L";
+    else if (e.clientX >= W - 64) side = "R";
+    if (!side) return;
+    nav = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, side: side, t0: nowMs(), onImg: (t === scrImg) };
+    if (e.pointerId !== swallowPtr) wakeBar();
+  }, true);
+
+  window.addEventListener("pointermove", function(e){
+    if (!nav || e.pointerId !== nav.id) return;
+    nav.lx = e.clientX; nav.ly = e.clientY;
+    var dx = e.clientX - nav.sx, dy = e.clientY - nav.sy;
+    var adx = Math.abs(dx), ady = Math.abs(dy);
+    if (nav.side === "R" && dx <= -50 && adx > ady * 1.4) { nav = null; swipeGuardAt = Date.now(); goPage(2); }
+    else if (nav.side === "L" && dx >= 50 && adx > ady * 1.4) { nav = null; swipeGuardAt = Date.now(); goPage(0); }
+  });
+
+  window.addEventListener("pointerup", function(e){
+    if (nav && e.pointerId === nav.id) {
+      var n = nav; nav = null;
+      /* 在边缘轻点（未滑动）：仍当作对虚拟屏的一次点击 */
+      if (n.onImg && p1State === "live" && imgReady && curPage === 1 &&
+          nowMs() - n.t0 < 500 && Math.abs(e.clientX - n.sx) < 10 && Math.abs(e.clientY - n.sy) < 10) {
+        var p = mapXY(n.sx, n.sy, false);
+        if (p) { sendInput({ t: "tap", x: p.x, y: p.y }); spawnRing(n.sx, n.sy); }
+      }
+    }
+    if (e.pointerId === swallowPtr) swallowPtr = -1;
+  });
+  window.addEventListener("pointercancel", function(e){
+    if (nav && e.pointerId === nav.id) {
+      var n = nav; nav = null;
+      /* 系统在滑动中途截走手势（pointercancel）时，若取消前位移已满足条件仍完成翻页 */
+      var ccx = (e.clientX > 0 && e.clientY > 0) ? e.clientX : n.lx;
+      var ccy = (e.clientX > 0 && e.clientY > 0) ? e.clientY : n.ly;
+      var cdx = ccx - n.sx, cdy = ccy - n.sy;
+      var cadx = Math.abs(cdx), cady = Math.abs(cdy);
+      if (n.side === "R" && cdx <= -50 && cadx > cady * 1.4) { swipeGuardAt = Date.now(); goPage(2); }
+      else if (n.side === "L" && cdx >= 50 && cadx > cady * 1.4) { swipeGuardAt = Date.now(); goPage(0); }
+    }
+    if (e.pointerId === swallowPtr) swallowPtr = -1;
+  });
+
+  /* ---- P1 控件 ---- */
+  $("btnBackP0").addEventListener("click", function(){ goPage(0); });
+  $("btnGoP2").addEventListener("click", function(){ goPage(2); });
+  $("scrBack0").addEventListener("click", function(){ goPage(0); });
+  $("scrRetry").addEventListener("click", function(){ p1Start(); });
+  $("btnMenu").addEventListener("click", function(e){
+    e.stopPropagation();
+    var m = $("scrMenu");
+    if (m.classList.contains("show")) { closeMenu(); return; }
+    m.classList.add("show");
+    $("scrBar").classList.remove("dim");
+    clearTimeout(p1BarTimer);
+    wakeBar();
+    $("scrMenu").classList.add("show");
+  });
+  $("menRe").addEventListener("click", function(){ p1Start(); });
+  $("menStop").addEventListener("click", function(){ p1Stop(); });
+  $("menBack0").addEventListener("click", function(){ goPage(0); });
+
+  /* 触摸唤醒控制条（capture，确保先于其他处理器） */
+  scrStage.addEventListener("pointerdown", function(){ if (curPage === 1) wakeBar(); }, true);
+  $("scrBar").addEventListener("pointerdown", function(){ if (curPage === 1) wakeBar(); }, true);
+
+  /* 菜单打开时：点菜单外任意处先关闭菜单，且这一下不发给电脑 */
+  $("pg1").addEventListener("pointerdown", function(e){
+    var m = $("scrMenu");
+    if (m.classList.contains("show")) {
+      var t = e.target;
+      if (!(t && t.closest && (t.closest("#scrMenu") || t.closest("#btnMenu")))) {
+        swallowPtr = e.pointerId;
+        closeMenu();
+      }
+    }
+  }, true);
+
+  /* =====================================================================
+     P2 · 天气 + 电脑软件
+     ===================================================================== */
+  var ICONS = ["sun", "partly", "cloud", "fog", "drizzle", "rain", "snow", "thunder"];
+  var WEATHER_REFRESH_MS = 300000;
+  var weather = { data: null, loading: false, lastTry: 0, err: "" };
+  var weatherTimer = 0;
+  var weatherRetryTimer = 0;
+
+  function fmtHM(ts){
+    var d = new Date();
+    var s = num(ts);
+    if (s !== null && s > 0) {
+      var d2 = new Date(s * 1000);
+      if (!isNaN(d2.getTime())) d = d2;
+    }
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function wDateText(){
+    var t = new Date();
+    return (t.getMonth() + 1) + "月" + t.getDate() + "日 · " + WEEK[t.getDay()];
+  }
+  function fmtDeg(v){ var n = num(v); return n === null ? "--" : (Math.round(n) + "°"); }
+  function iconFromCode(c){
+    c = num(c);
+    if (c === null) return "cloud";
+    if (c === 0) return "sun";
+    if (c === 1 || c === 2) return "partly";
+    if (c === 3) return "cloud";
+    if (c === 45 || c === 48) return "fog";
+    if (c >= 51 && c <= 57) return "drizzle";
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return "rain";
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "snow";
+    if (c >= 95) return "thunder";
+    return "cloud";
+  }
+
+  function wIconSVG(name){
+    var k = String(name || "cloud").toLowerCase();
+    var S = '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">';
+    if (k === "sun") {
+      return S + '<g class="ico-sun">' +
+        '<circle class="sun-core" cx="60" cy="60" r="21" fill="#ffc247"/>' +
+        '<circle cx="54" cy="53" r="7.5" fill="#fff4c9" opacity=".55"/>' +
+        '<g class="sun-rays" stroke="#ffc247" stroke-width="5.6" stroke-linecap="round">' +
+          '<line x1="88" y1="60" x2="99" y2="60"/><line x1="79.8" y1="79.8" x2="87.6" y2="87.6"/>' +
+          '<line x1="60" y1="88" x2="60" y2="99"/><line x1="40.2" y1="79.8" x2="32.4" y2="87.6"/>' +
+          '<line x1="32" y1="60" x2="21" y2="60"/><line x1="40.2" y1="40.2" x2="32.4" y2="32.4"/>' +
+          '<line x1="60" y1="32" x2="60" y2="21"/><line x1="79.8" y1="40.2" x2="87.6" y2="32.4"/>' +
+        '</g>' +
+        '<circle class="sun-halo" cx="60" cy="60" r="30" fill="none" stroke="rgba(255,194,71,.32)" stroke-width="1.4" stroke-dasharray="3 7"/>' +
+      '</g></svg>';
+    }
+    if (k === "partly") {
+      return S +
+        '<g class="ico-sun">' +
+          '<circle class="sun-core sm" cx="82" cy="40" r="15" fill="#ffc247"/>' +
+          '<circle cx="78" cy="35" r="5" fill="#fff4c9" opacity=".55"/>' +
+          '<g class="sun-rays sm" stroke="#ffc247" stroke-width="4.6" stroke-linecap="round">' +
+            '<line x1="61" y1="40" x2="53" y2="40"/><line x1="67.2" y1="25.2" x2="61.5" y2="19.5"/>' +
+            '<line x1="82" y1="19" x2="82" y2="11"/><line x1="96.8" y1="25.2" x2="102.5" y2="19.5"/>' +
+            '<line x1="103" y1="40" x2="111" y2="40"/>' +
+          '</g>' +
+        '</g>' +
+        '<g class="ico-cloud">' +
+          '<circle cx="42" cy="78" r="13" fill="#bcd7f5"/>' +
+          '<circle cx="60" cy="68" r="18" fill="#dcecff"/>' +
+          '<circle cx="77" cy="78" r="12" fill="#cfe4fb"/>' +
+          '<rect x="34" y="76" width="56" height="16" rx="8" fill="#cfe4fb"/>' +
+          '<ellipse cx="56" cy="64" rx="8" ry="4" fill="#ffffff" opacity=".45"/>' +
+        '</g></svg>';
+    }
+    if (k === "fog") {
+      return S +
+        '<g class="ico-cloud">' +
+          '<circle cx="44" cy="56" r="16" fill="#bcd7f5"/><circle cx="64" cy="45" r="21" fill="#dcecff"/>' +
+          '<circle cx="83" cy="58" r="14" fill="#cfe4fb"/><rect x="36" y="56" width="60" height="18" rx="9" fill="#cfe4fb"/>' +
+        '</g>' +
+        '<g class="ico-fog" stroke="#9cc6ee" stroke-width="5" stroke-linecap="round" fill="none">' +
+          '<line x1="30" y1="88" x2="92" y2="88"/><line x1="40" y1="99" x2="101" y2="99"/><line x1="27" y1="110" x2="84" y2="110"/>' +
+        '</g></svg>';
+    }
+    if (k === "drizzle") {
+      return S +
+        '<g class="ico-cloud">' +
+          '<circle cx="44" cy="54" r="16" fill="#bcd7f5"/><circle cx="64" cy="43" r="21" fill="#dcecff"/>' +
+          '<circle cx="83" cy="56" r="14" fill="#cfe4fb"/><rect x="36" y="54" width="60" height="18" rx="9" fill="#cfe4fb"/>' +
+        '</g>' +
+        '<g class="ico-drizzle" stroke="#35e6ff" stroke-width="4.6" stroke-linecap="round">' +
+          '<line x1="44" y1="83" x2="42" y2="89"/><line x1="60" y1="85" x2="58" y2="91"/><line x1="76" y1="83" x2="74" y2="89"/>' +
+        '</g></svg>';
+    }
+    if (k === "rain") {
+      return S +
+        '<g class="ico-cloud">' +
+          '<circle cx="44" cy="52" r="16" fill="#bcd7f5"/><circle cx="64" cy="41" r="21" fill="#dcecff"/>' +
+          '<circle cx="83" cy="54" r="14" fill="#cfe4fb"/><rect x="36" y="52" width="60" height="18" rx="9" fill="#cfe4fb"/>' +
+        '</g>' +
+        '<g class="ico-rain" stroke="#35e6ff" stroke-width="5" stroke-linecap="round">' +
+          '<line x1="42" y1="83" x2="37" y2="101"/><line x1="58" y1="83" x2="53" y2="101"/>' +
+          '<line x1="74" y1="83" x2="69" y2="101"/><line x1="88" y1="83" x2="83" y2="101"/>' +
+        '</g></svg>';
+    }
+    if (k === "snow") {
+      return S +
+        '<g class="ico-cloud">' +
+          '<circle cx="44" cy="52" r="16" fill="#bcd7f5"/><circle cx="64" cy="41" r="21" fill="#dcecff"/>' +
+          '<circle cx="83" cy="54" r="14" fill="#cfe4fb"/><rect x="36" y="52" width="60" height="18" rx="9" fill="#cfe4fb"/>' +
+        '</g>' +
+        '<g class="ico-snow" fill="#eaf7ff">' +
+          '<circle cx="44" cy="86" r="4.2"/><circle cx="62" cy="95" r="4.2"/><circle cx="80" cy="86" r="4.2"/>' +
+        '</g></svg>';
+    }
+    if (k === "thunder") {
+      return S +
+        '<g class="ico-cloud">' +
+          '<circle cx="44" cy="50" r="16" fill="#9fbde0"/><circle cx="64" cy="39" r="21" fill="#c9def7"/>' +
+          '<circle cx="83" cy="52" r="14" fill="#b3cdea"/><rect x="36" y="50" width="60" height="18" rx="9" fill="#b9d2ee"/>' +
+        '</g>' +
+        '<polygon class="ico-bolt" points="64,72 45,99 59,99 53,115 79,89 64,89 72,72" fill="#ffe066"/>' +
+        '</svg>';
+    }
+    return S +
+      '<g class="ico-cloud">' +
+        '<circle cx="44" cy="64" r="16" fill="#bcd7f5"/>' +
+        '<circle cx="64" cy="53" r="21" fill="#dcecff"/>' +
+        '<circle cx="83" cy="66" r="14" fill="#cfe4fb"/>' +
+        '<rect x="36" y="64" width="60" height="18" rx="9" fill="#cfe4fb"/>' +
+        '<ellipse cx="58" cy="48" rx="10" ry="5" fill="#ffffff" opacity=".45"/>' +
+      '</g></svg>';
+  }
+
+  function ghostForeHTML(){
+    var h = "";
+    for (var i = 0; i < 4; i++) {
+      h += '<div class="fore ghost"><div class="fore-w">···</div><div class="fore-i"></div><div class="fore-t"><b>--</b><span>--</span></div></div>';
+    }
+    return h;
+  }
+
+  function pickIcon(d){
+    var k = String((d && d.icon) || "").toLowerCase();
+    if (ICONS.indexOf(k) >= 0) return k;
+    return iconFromCode(d && d.code);
+  }
+
+  function renderWeatherLoading(){
+    var card = $("wCard");
+    card.classList.add("is-empty");
+    card.classList.add("is-loading");
+    $("wCity").textContent = "定位中";
+    $("wRegion").textContent = "";
+    $("wDate").textContent = wDateText();
+    $("wTemp").textContent = "--";
+    $("wDesc").textContent = "正在获取天气…";
+    $("wRange").textContent = "";
+    $("wIcon").innerHTML = wIconSVG("cloud");
+    $("wFeels").textContent = "--"; $("wHum").textContent = "--"; $("wWind").textContent = "--"; $("wDir").textContent = "--";
+    $("wUpd").textContent = "--:--";
+    $("wFore").innerHTML = ghostForeHTML();
+    $("wMsg").textContent = "SYNCING WEATHER DATA ...";
+  }
+
+  function renderWeatherEmpty(msg){
+    var card = $("wCard");
+    card.classList.add("is-empty");
+    card.classList.remove("is-loading");
+    $("wCity").textContent = "天气";
+    $("wRegion").textContent = "";
+    $("wDate").textContent = wDateText();
+    $("wTemp").textContent = "--";
+    $("wDesc").textContent = "天气暂不可用";
+    $("wRange").textContent = "";
+    $("wIcon").innerHTML = wIconSVG("fog");
+    $("wFeels").textContent = "--"; $("wHum").textContent = "--"; $("wWind").textContent = "--"; $("wDir").textContent = "--";
+    $("wUpd").textContent = "--:--";
+    $("wFore").innerHTML = ghostForeHTML();
+    $("wMsg").textContent = String(msg || "天气接口暂不可用");
+  }
+
+  function renderWeather(){
+    var d = weather.data;
+    if (!d) return;
+    var card = $("wCard");
+    card.classList.remove("is-empty", "is-loading");
+    var city = d.city || "未知城市", region = d.region || "";
+    $("wCity").textContent = city;
+    $("wRegion").textContent = (region && region !== city) ? region : "";
+    $("wDate").textContent = wDateText();
+    var t = num(d.temp);
+    $("wTemp").textContent = t === null ? "--" : String(Math.round(t));
+    $("wDesc").textContent = d.desc || "—";
+    $("wIcon").innerHTML = wIconSVG(pickIcon(d));
+    var feels = num(d.feels);
+    $("wFeels").textContent = feels === null ? "--" : Math.round(feels) + "°";
+    var hum = num(d.humidity);
+    $("wHum").textContent = hum === null ? "--" : Math.round(hum) + "%";
+    var wind = num(d.wind);
+    $("wWind").textContent = wind === null ? "--" : ((wind < 10 ? wind.toFixed(1) : String(Math.round(wind))) + " m/s");
+    $("wDir").textContent = d.wind_dir || "--";
+    $("wUpd").textContent = fmtHM(d.updated) + (d.stale ? " · 缓存" : (weather.err ? " · 刷新失败" : ""));
+    var daily = Array.isArray(d.daily) ? d.daily.slice(0, 4) : [];
+    var today = daily[0];
+    $("wRange").textContent = today ? ("最高 " + fmtDeg(today.tmax) + "  /  最低 " + fmtDeg(today.tmin)) : "";
+    var html = "";
+    daily.forEach(function(x){
+      if (!x) return;
+      html += '<div class="fore"><div class="fore-w">' + esc(x.week || "—") + '</div>' +
+              '<div class="fore-i">' + wIconSVG(pickIcon(x)) + '</div>' +
+              '<div class="fore-t"><b>' + fmtDeg(x.tmax) + '</b><span>' + fmtDeg(x.tmin) + '</span></div></div>';
+    });
+    if (!html) html = ghostForeHTML();
+    $("wFore").innerHTML = html;
+    $("wMsg").textContent = "";
+  }
+
+  function weatherFail(msg){
+    weather.err = msg;
+    if (weather.data) renderWeather();       /* 有旧数据：保留旧数据并在更新时间标注“刷新失败” */
+    else renderWeatherEmpty(msg);
+    /* 瞬时抖动自动恢复：无数据 15s 后重试，有旧数据 45s 后重试；仅停留在 P2 时生效，不阻塞软件网格 */
+    if (weatherRetryTimer) { clearTimeout(weatherRetryTimer); weatherRetryTimer = 0; }
+    if (curPage === 2 && !dead) {
+      weatherRetryTimer = setTimeout(function(){
+        weatherRetryTimer = 0;
+        if (curPage === 2 && !dead && !weather.loading) loadWeather(true);
+      }, weather.data ? 45000 : 15000);
+    }
+  }
+
+  function loadWeather(force){
+    if (dead || weather.loading) return;
+    if (!force && weather.lastTry && (Date.now() - weather.lastTry) < 30000) return;
+    if (weatherRetryTimer) { clearTimeout(weatherRetryTimer); weatherRetryTimer = 0; }
+    weather.loading = true;
+    weather.lastTry = Date.now();
+    if (!weather.data) renderWeatherLoading();
+    fetchJSON("/api/weather", {}, 13000).then(function(res){
+      weather.loading = false;
+      var d = res.data;
+      if (d && d.ok) {
+        weather.err = "";
+        weather.data = d;
+        renderWeather();
+      } else {
+        var msg;
+        if (res.status === 404) msg = "天气服务未部署（404）";
+        else if (res.status === 503) msg = "天气服务暂不可用（503）";
+        else if (d && d.error) msg = String(d.error);
+        else msg = "天气服务返回异常（HTTP " + res.status + "）";
+        weatherFail(msg);
+      }
+    }, function(err){
+      weather.loading = false;
+      weatherFail(err && err.aborted ? "天气服务响应超时" : "无法连接天气服务");
+    });
+  }
+
+  /* ---- 电脑软件 ---- */
+  var apps = { list: null, loading: false, lastTry: 0, err: "" };
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function firstChar(name){
+    var s = String(name || "?").replace(/^\s+|\s+$/g, "");
+    if (!s) return "?";
+    var c = s.charAt(0);
+    if (/[a-z]/.test(c)) return c.toUpperCase();
+    return c;
+  }
+  function hashStr(s){
+    var h = 0;
+    s = String(s || "");
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function appBadge(name){
+    var h = hashStr(name) % 360;
+    var b = el("div", "ap-badge", firstChar(name));
+    b.style.background = "linear-gradient(135deg, hsl(" + h + ",92%,68%), hsl(" + ((h + 48) % 360) + ",88%,54%))";
+    b.style.boxShadow = "inset 0 0 0 1px rgba(255,255,255,.28)";
+    return b;
+  }
+
+  function renderAppsLoading(){
+    $("apGrid").style.display = "none";
+    var st = $("apState");
+    st.style.display = "flex";
+    st.innerHTML = "";
+    st.appendChild(el("div", "st-spin"));
+    st.appendChild(el("div", "st-title", "正在扫描电脑软件"));
+    st.appendChild(el("div", "st-sub", "SCANNING START MENU SHORTCUTS ..."));
+    $("apCount").textContent = "···";
+  }
+
+  function renderAppsEmpty(msg, title, canRetry){
+    $("apGrid").style.display = "none";
+    var st = $("apState");
+    st.style.display = "flex";
+    st.innerHTML = "";
+    st.appendChild(el("div", "st-title", title || "电脑软件暂不可用"));
+    st.appendChild(el("div", "st-sub", msg || ""));
+    if (canRetry) {
+      var b = el("button", "mini-btn", "重试");
+      b.type = "button";
+      b.addEventListener("click", function(){ loadApps(true); });
+      st.appendChild(b);
+    }
+    $("apCount").textContent = "--";
+  }
+
+  function buildTile(app){
+    var tile = el("button", "ap-tile");
+    tile.type = "button";
+    tile.title = app.name;
+    var ico = el("span", "ap-ico");
+    var img = document.createElement("img");
+    img.alt = ""; img.draggable = false; img.decoding = "async";
+    var src = (typeof app.icon === "string" && app.icon.charAt(0) === "/" && app.icon.charAt(1) !== "/")
+              ? app.icon : ("/api/app/icon?id=" + encodeURIComponent(app.id));
+    img.onerror = function(){
+      img.onerror = null;
+      if (img.parentNode) img.parentNode.removeChild(img);
+      ico.appendChild(appBadge(app.name));
+    };
+    img.src = src;
+    ico.appendChild(img);
+    tile.appendChild(ico);
+    tile.appendChild(el("span", "ap-name", app.name));
+    tile.addEventListener("click", function(){ launchApp(app, tile); });
+    return tile;
+  }
+
+  function renderApps(){
+    var list = apps.list || [];
+    if (!list.length) {
+      renderAppsEmpty("未发现开始菜单里的软件快捷方式", "未发现软件", true);
+      return;
+    }
+    $("apState").style.display = "none";
+    var g = $("apGrid");
+    g.style.display = "grid";
+    g.innerHTML = "";
+    var frag = document.createDocumentFragment();
+    list.forEach(function(a){ frag.appendChild(buildTile(a)); });
+    g.appendChild(frag);
+    g.scrollTop = 0;
+    $("apCount").textContent = "共 " + list.length + " 个";
+  }
+
+  function appsFail(msg){
+    apps.err = msg;
+    if (apps.list && apps.list.length) return;   /* 有旧清单：保留旧清单 */
+    renderAppsEmpty(msg, "电脑软件暂不可用", true);
+  }
+
+  function loadApps(force){
+    if (dead || apps.loading) return;
+    if (!force && apps.lastTry && (Date.now() - apps.lastTry) < 6000) return;
+    apps.loading = true;
+    apps.lastTry = Date.now();
+    if (!apps.list) renderAppsLoading();
+    fetchJSON("/api/apps", {}, 15000).then(function(res){
+      apps.loading = false;
+      var d = res.data;
+      if (d && d.ok && Array.isArray(d.apps)) {
+        apps.err = "";
+        apps.list = d.apps.filter(function(a){
+          return a && typeof a.id === "string" && a.id && typeof a.name === "string" && a.name;
+        });
+        renderApps();
+      } else {
+        var msg;
+        if (res.status === 404) msg = "软件服务未部署（404）";
+        else if (res.status === 503) msg = "软件服务暂不可用（503）";
+        else if (d && d.error) msg = String(d.error);
+        else msg = "软件清单返回异常（HTTP " + res.status + "）";
+        appsFail(msg);
+      }
+    }, function(err){
+      apps.loading = false;
+      appsFail(err && err.aborted ? "获取软件清单超时" : "无法连接主机服务");
+    });
+  }
+
+  var toastTimer = 0;
+  function hideToast(){
+    clearTimeout(toastTimer); toastTimer = 0;
+    var t = $("toast");
+    if (t) t.classList.remove("show");
+  }
+  function showToast(text, ok){
+    var t = $("toast");
+    if (!t) return;
+    t.textContent = text;
+    if (ok) t.classList.remove("err"); else t.classList.add("err");
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 2400);
+  }
+
+  function launchApp(app, tile){
+    if (dead || tile.classList.contains("busy")) return;
+    if (Date.now() - swipeGuardAt < 450) return;     /* 右滑翻页时手指若仍停在 tile 上，忽略误触 click */
+    tile.classList.add("busy");
+    var done = false;
+    var to = 0;
+    function finish(ok, text){
+      if (done) return;
+      done = true;
+      clearTimeout(to);
+      tile.classList.remove("busy");
+      showToast((ok ? "已打开 · " : "打开失败：") + text, ok);
+    }
+    to = setTimeout(function(){ finish(false, "请求超时"); }, 10000);
+    fetch("/api/launch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: app.id })
+    }).then(function(r){
+      return r.text().then(function(txt){
+        var d = null;
+        try { d = JSON.parse(txt); } catch(e){}
+        if (r.ok && d && d.ok) finish(true, d.name || app.name);
+        else finish(false, (d && d.error) ? String(d.error) : ("HTTP " + r.status));
+      });
+    }).catch(function(){
+      finish(false, "网络异常");
+    });
+  }
+
+  /* ---- P2 进入/离开 ---- */
+  function onEnterP2(){
+    if (!weatherTimer) {
+      weatherTimer = setInterval(function(){ if (curPage === 2) loadWeather(true); }, WEATHER_REFRESH_MS);
+    }
+    if (!weather.loading && (!weather.data || (Date.now() - weather.lastTry) > 60000)) {
+      loadWeather(false);
+    } else if (!weather.data) {
+      renderWeatherEmpty(weather.err || "天气接口暂不可用");
+    } else {
+      renderWeather();
+    }
+    loadApps(false);
+  }
+  function onLeaveP2(){
+    if (weatherTimer) { clearInterval(weatherTimer); weatherTimer = 0; }
+    if (weatherRetryTimer) { clearTimeout(weatherRetryTimer); weatherRetryTimer = 0; }
+    hideToast();
+  }
+
+  $("btnGoP1").addEventListener("click", function(){ goPage(1); });
+  $("wRetry").addEventListener("click", function(){ loadWeather(true); });
+
+  /* P2：任意处右滑 → P1（dx>55 且横向主导） */
+  (function(){
+    var act = null;
+    $("pg2").addEventListener("pointerdown", function(e){
+      if (dead) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (act) return;
+      act = { id: e.pointerId, sx: e.clientX, sy: e.clientY };
+    });
+    window.addEventListener("pointermove", function(e){
+      if (!act || e.pointerId !== act.id) return;
+      var dx = e.clientX - act.sx, dy = e.clientY - act.sy;
+      if (dx > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) { act = null; swipeGuardAt = Date.now(); goPage(1); }
+    });
+    function up(e){ if (act && e.pointerId === act.id) act = null; }
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  })();
+
+  /* =====================================================================
+     初始化
+     ===================================================================== */
+  renderWeatherLoading();
+  renderAppsLoading();
+  var initM = /[?&]page=([0-2])/.exec(location.search || "");
+  goPage(initM ? +initM[1] : 0, true);
+})();
+</script>
+</body>
+</html>

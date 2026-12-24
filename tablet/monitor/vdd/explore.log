@@ -1,0 +1,626 @@
+Only 1 instance of DXFactory is allowed.
+Only 1 instance of DXFactory is allowed.
+dpi set: 1
+===== BEFORE
+SM: primary=1920x1080 virtual=(0,0) 1920x1080 monitors=1
+monitors: [((0, 0, 1920, 1080), True)]
+  dev \\.\DISPLAY1 | Intel(R) UHD Graphics 630 | flags 0x5 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      mon: ('\\\\.\\DISPLAY1\\Monitor0', 'Generic PnP Monitor', 'MONITOR\\NCP0036\\{4d36e96e-e325-11ce-bfc1-08002be10318}\\0001', '0x3')
+      cur: {'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0}
+  dev \\.\DISPLAY2 | Intel(R) UHD Graphics 630 | flags 0x0 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      cur: None
+  dev \\.\DISPLAY3 | Intel(R) UHD Graphics 630 | flags 0x0 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      cur: None
+  dev \\.\DISPLAY4 | NVIDIA GeForce GTX 1650 | flags 0x0 | id PCI\VEN_10DE&DEV_1F91&SUBSYS_1AB11043&REV_A1
+      cur: None
+  dev \\.\DISPLAY15 | Parsec Virtual Display Adapter | flags 0x0 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY16 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY17 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY18 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY19 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY20 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY21 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY22 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY23 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY24 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY25 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY26 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY27 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY28 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY29 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY30 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY31 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY32 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY33 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY34 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY35 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY36 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY37 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY38 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY39 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY40 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+dxcam outcomes:
+Device[0] Output[0]: Res:(1920, 1080) Rot:0 Primary:True
+
+   DX output 0 0 \\.\DISPLAY1 (1920, 1080) 0 ['Intel(R) UHD Graphics 630', True]
+handle: 1312 version: 41
+ADD -> 0 in 2 ms
+===== AFTER ADD 1.5s
+SM: primary=1920x1080 virtual=(0,0) 1920x1080 monitors=1
+monitors: [((0, 0, 1920, 1080), True)]
+  dev \\.\DISPLAY1 | Intel(R) UHD Graphics 630 | flags 0x5 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      mon: ('\\\\.\\DISPLAY1\\Monitor0', 'Generic PnP Monitor', 'MONITOR\\PSCCDD0\\{4d36e96e-e325-11ce-bfc1-08002be10318}\\0003', '0x3')
+      mon: ('\\\\.\\DISPLAY1\\Monitor1', 'Generic PnP Monitor', 'MONITOR\\NCP0036\\{4d36e96e-e325-11ce-bfc1-08002be10318}\\0001', '0x3')
+      cur: {'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0}
+  dev \\.\DISPLAY2 | Intel(R) UHD Graphics 630 | flags 0x0 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      cur: None
+  dev \\.\DISPLAY3 | Intel(R) UHD Graphics 630 | flags 0x0 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      cur: None
+  dev \\.\DISPLAY4 | NVIDIA GeForce GTX 1650 | flags 0x0 | id PCI\VEN_10DE&DEV_1F91&SUBSYS_1AB11043&REV_A1
+      cur: None
+  dev \\.\DISPLAY15 | Parsec Virtual Display Adapter | flags 0x0 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY16 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY17 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY18 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY19 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY20 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY21 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY22 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY23 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY24 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY25 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY26 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY27 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY28 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY29 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY30 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY31 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY32 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY33 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY34 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY35 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY36 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY37 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY38 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY39 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY40 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+dxcam outcomes:
+Device[0] Output[0]: Res:(1920, 1080) Rot:0 Primary:True
+
+   DX output 0 0 \\.\DISPLAY1 (1920, 1080) 0 ['Intel(R) UHD Graphics 630', True]
+MODE LIST(flags=0) \\.\DISPLAY1: 151
+    mode 1920 1080 24 32
+    mode 1920 1080 30 32
+    mode 1920 1080 48 32
+    mode 1920 1080 60 32
+    mode 1920 1080 120 32
+    mode 1920 1080 144 32
+    mode 1920 1080 240 32
+    mode 1680 1050 48 32
+    mode 1680 1050 60 32
+    mode 1680 1050 120 32
+    mode 1680 1050 144 32
+    mode 1680 1050 240 32
+    mode 1600 900 48 32
+    mode 1600 900 60 32
+    mode 1600 900 120 32
+    mode 1600 900 144 32
+    mode 1600 900 240 32
+    mode 1440 900 48 32
+    mode 1440 900 60 32
+    mode 1440 900 120 32
+    mode 1440 900 144 32
+    mode 1440 900 240 32
+    mode 1400 1050 48 32
+    mode 1400 1050 120 32
+    mode 1366 768 48 32
+    mode 1366 768 60 32
+    mode 1366 768 120 32
+    mode 1366 768 144 32
+    mode 1366 768 240 32
+    mode 1360 768 48 32
+    mode 1360 768 120 32
+    mode 1280 1024 48 32
+    mode 1280 1024 120 32
+    mode 1280 960 48 32
+    mode 1280 960 120 32
+    mode 1280 800 48 32
+    mode 1280 800 60 32
+    mode 1280 800 120 32
+    mode 1280 800 144 32
+    mode 1280 800 240 32
+    mode 1280 768 48 32
+    mode 1280 768 120 32
+    mode 1280 720 48 32
+    mode 1280 720 60 32
+    mode 1280 720 120 32
+    mode 1280 720 144 32
+    mode 1280 720 240 32
+    mode 1280 600 48 32
+    mode 1280 600 120 32
+    mode 1152 864 48 32
+    mode 1152 864 120 32
+    mode 1024 768 48 32
+    mode 1024 768 120 32
+    mode 800 600 48 32
+    mode 800 600 120 32
+    mode 640 480 48 32
+    mode 640 480 120 32
+    mode 640 400 48 32
+    mode 640 400 120 32
+    mode 512 384 48 32
+    mode 512 384 120 32
+    mode 400 300 48 32
+    mode 400 300 120 32
+    mode 320 240 48 32
+    mode 320 240 120 32
+    mode 320 200 48 32
+    mode 320 200 120 32
+MODE LIST(flags=2 RAW): 151
+    rawmode 1920 1080 24 32
+    rawmode 1920 1080 30 32
+    rawmode 1920 1080 48 32
+    rawmode 1920 1080 60 32
+    rawmode 1920 1080 120 32
+    rawmode 1920 1080 144 32
+    rawmode 1920 1080 240 32
+    rawmode 1680 1050 48 32
+    rawmode 1680 1050 60 32
+    rawmode 1680 1050 120 32
+    rawmode 1680 1050 144 32
+    rawmode 1680 1050 240 32
+    rawmode 1600 900 48 32
+    rawmode 1600 900 60 32
+    rawmode 1600 900 120 32
+    rawmode 1600 900 144 32
+    rawmode 1600 900 240 32
+    rawmode 1440 900 48 32
+    rawmode 1440 900 60 32
+    rawmode 1440 900 120 32
+    rawmode 1440 900 144 32
+    rawmode 1440 900 240 32
+    rawmode 1400 1050 48 32
+    rawmode 1400 1050 120 32
+    rawmode 1366 768 48 32
+    rawmode 1366 768 60 32
+    rawmode 1366 768 120 32
+    rawmode 1366 768 144 32
+    rawmode 1366 768 240 32
+    rawmode 1360 768 48 32
+    rawmode 1360 768 120 32
+    rawmode 1280 1024 48 32
+    rawmode 1280 1024 120 32
+    rawmode 1280 960 48 32
+    rawmode 1280 960 120 32
+    rawmode 1280 800 48 32
+    rawmode 1280 800 60 32
+    rawmode 1280 800 120 32
+    rawmode 1280 800 144 32
+    rawmode 1280 800 240 32
+    rawmode 1280 768 48 32
+    rawmode 1280 768 120 32
+    rawmode 1280 720 48 32
+    rawmode 1280 720 60 32
+    rawmode 1280 720 120 32
+    rawmode 1280 720 144 32
+    rawmode 1280 720 240 32
+    rawmode 1280 600 48 32
+    rawmode 1280 600 120 32
+    rawmode 1152 864 48 32
+    rawmode 1152 864 120 32
+    rawmode 1024 768 48 32
+    rawmode 1024 768 120 32
+    rawmode 800 600 48 32
+    rawmode 800 600 120 32
+    rawmode 640 480 48 32
+    rawmode 640 480 120 32
+    rawmode 640 400 48 32
+    rawmode 640 400 120 32
+    rawmode 512 384 48 32
+    rawmode 512 384 120 32
+    rawmode 400 300 48 32
+    rawmode 400 300 120 32
+    rawmode 320 240 48 32
+    rawmode 320 240 120 32
+    rawmode 320 200 48 32
+    rawmode 320 200 120 32
+MODE LIST(flags=0) \\.\DISPLAY15: 91
+    mode 4096 2160 24 32
+    mode 4096 2160 30 32
+    mode 4096 2160 60 32
+    mode 4096 2160 144 32
+    mode 4096 2160 240 32
+    mode 3840 2160 24 32
+    mode 3840 2160 30 32
+    mode 3840 2160 60 32
+    mode 3840 2160 144 32
+    mode 3840 2160 240 32
+    mode 3840 1600 24 32
+    mode 3840 1600 30 32
+    mode 3840 1600 60 32
+    mode 3840 1600 144 32
+    mode 3840 1600 240 32
+    mode 3840 1080 24 32
+    mode 3840 1080 30 32
+    mode 3840 1080 60 32
+    mode 3840 1080 144 32
+    mode 3840 1080 240 32
+    mode 3440 1440 24 32
+    mode 3440 1440 30 32
+    mode 3440 1440 60 32
+    mode 3440 1440 144 32
+    mode 3440 1440 240 32
+    mode 3240 2160 60 32
+    mode 3200 1800 24 32
+    mode 3200 1800 30 32
+    mode 3200 1800 60 32
+    mode 3200 1800 144 32
+    mode 3200 1800 240 32
+    mode 3000 2000 60 32
+    mode 2880 1800 60 32
+    mode 2880 1620 24 32
+    mode 2880 1620 30 32
+    mode 2880 1620 60 32
+    mode 2880 1620 144 32
+    mode 2880 1620 240 32
+    mode 2736 1824 60 32
+    mode 2560 1600 24 32
+    mode 2560 1600 30 32
+    mode 2560 1600 60 32
+    mode 2560 1600 144 32
+    mode 2560 1600 240 32
+    mode 2560 1440 24 32
+    mode 2560 1440 30 32
+    mode 2560 1440 60 32
+    mode 2560 1440 144 32
+    mode 2560 1440 240 32
+    mode 2560 1080 24 32
+    mode 2560 1080 30 32
+    mode 2560 1080 60 32
+    mode 2560 1080 144 32
+    mode 2560 1080 240 32
+    mode 2496 1664 60 32
+    mode 2256 1504 60 32
+    mode 2048 1152 60 32
+    mode 2048 1152 144 32
+    mode 2048 1152 240 32
+    mode 1920 1200 60 32
+    mode 1920 1200 144 32
+    mode 1920 1200 240 32
+    mode 1920 1080 24 32
+    mode 1920 1080 30 32
+    mode 1920 1080 60 32
+    mode 1920 1080 144 32
+    mode 1920 1080 240 32
+    mode 1800 1200 60 32
+    mode 1680 1050 60 32
+    mode 1680 1050 144 32
+    mode 1680 1050 240 32
+    mode 1600 1200 24 32
+    mode 1600 1200 30 32
+    mode 1600 1200 60 32
+    mode 1600 1200 144 32
+    mode 1600 1200 240 32
+    mode 1600 900 60 32
+    mode 1600 900 144 32
+    mode 1600 900 240 32
+    mode 1440 900 60 32
+MODE LIST(flags=2 RAW): 91
+    rawmode 4096 2160 24 32
+    rawmode 4096 2160 30 32
+    rawmode 4096 2160 60 32
+    rawmode 4096 2160 144 32
+    rawmode 4096 2160 240 32
+    rawmode 3840 2160 24 32
+    rawmode 3840 2160 30 32
+    rawmode 3840 2160 60 32
+    rawmode 3840 2160 144 32
+    rawmode 3840 2160 240 32
+    rawmode 3840 1600 24 32
+    rawmode 3840 1600 30 32
+    rawmode 3840 1600 60 32
+    rawmode 3840 1600 144 32
+    rawmode 3840 1600 240 32
+    rawmode 3840 1080 24 32
+    rawmode 3840 1080 30 32
+    rawmode 3840 1080 60 32
+    rawmode 3840 1080 144 32
+    rawmode 3840 1080 240 32
+    rawmode 3440 1440 24 32
+    rawmode 3440 1440 30 32
+    rawmode 3440 1440 60 32
+    rawmode 3440 1440 144 32
+    rawmode 3440 1440 240 32
+    rawmode 3240 2160 60 32
+    rawmode 3200 1800 24 32
+    rawmode 3200 1800 30 32
+    rawmode 3200 1800 60 32
+    rawmode 3200 1800 144 32
+    rawmode 3200 1800 240 32
+    rawmode 3000 2000 60 32
+    rawmode 2880 1800 60 32
+    rawmode 2880 1620 24 32
+    rawmode 2880 1620 30 32
+    rawmode 2880 1620 60 32
+    rawmode 2880 1620 144 32
+    rawmode 2880 1620 240 32
+    rawmode 2736 1824 60 32
+    rawmode 2560 1600 24 32
+    rawmode 2560 1600 30 32
+    rawmode 2560 1600 60 32
+    rawmode 2560 1600 144 32
+    rawmode 2560 1600 240 32
+    rawmode 2560 1440 24 32
+    rawmode 2560 1440 30 32
+    rawmode 2560 1440 60 32
+    rawmode 2560 1440 144 32
+    rawmode 2560 1440 240 32
+    rawmode 2560 1080 24 32
+    rawmode 2560 1080 30 32
+    rawmode 2560 1080 60 32
+    rawmode 2560 1080 144 32
+    rawmode 2560 1080 240 32
+    rawmode 2496 1664 60 32
+    rawmode 2256 1504 60 32
+    rawmode 2048 1152 60 32
+    rawmode 2048 1152 144 32
+    rawmode 2048 1152 240 32
+    rawmode 1920 1200 60 32
+    rawmode 1920 1200 144 32
+    rawmode 1920 1200 240 32
+    rawmode 1920 1080 24 32
+    rawmode 1920 1080 30 32
+    rawmode 1920 1080 60 32
+    rawmode 1920 1080 144 32
+    rawmode 1920 1080 240 32
+    rawmode 1800 1200 60 32
+    rawmode 1680 1050 60 32
+    rawmode 1680 1050 144 32
+    rawmode 1680 1050 240 32
+    rawmode 1600 1200 24 32
+    rawmode 1600 1200 30 32
+    rawmode 1600 1200 60 32
+    rawmode 1600 1200 144 32
+    rawmode 1600 1200 240 32
+    rawmode 1600 900 60 32
+    rawmode 1600 900 144 32
+    rawmode 1600 900 240 32
+    rawmode 1440 900 60 32
+MODE LIST(flags=0) \\.\DISPLAY16: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY17: 0
+MODE LIST(flags=2 RAW): 1Only 1 instance of DXFactory is allowed.
+
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY18: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY19: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY20: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY21: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY22: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY23: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY24: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY25: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY26: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY27: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY28: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY29: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+MODE LIST(flags=0) \\.\DISPLAY30: 0
+MODE LIST(flags=2 RAW): 1
+    rawmode 800 600 60 32
+hold 3s more ...
+===== AFTER ADD 4.5s
+SM: primary=1920x1080 virtual=(0,0) 1920x1080 monitors=1
+monitors: [((0, 0, 1920, 1080), True)]
+  dev \\.\DISPLAY1 | Intel(R) UHD Graphics 630 | flags 0x5 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      mon: ('\\\\.\\DISPLAY1\\Monitor0', 'Generic PnP Monitor', 'MONITOR\\PSCCDD0\\{4d36e96e-e325-11ce-bfc1-08002be10318}\\0003', '0x3')
+      mon: ('\\\\.\\DISPLAY1\\Monitor1', 'Generic PnP Monitor', 'MONITOR\\NCP0036\\{4d36e96e-e325-11ce-bfc1-08002be10318}\\0001', '0x3')
+      cur: {'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0}
+  dev \\.\DISPLAY2 | Intel(R) UHD Graphics 630 | flags 0x0 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      cur: None
+  dev \\.\DISPLAY3 | Intel(R) UHD Graphics 630 | flags 0x0 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      cur: None
+  dev \\.\DISPLAY4 | NVIDIA GeForce GTX 1650 | flags 0x0 | id PCI\VEN_10DE&DEV_1F91&SUBSYS_1AB11043&REV_A1
+      cur: None
+  dev \\.\DISPLAY15 | Parsec Virtual Display Adapter | flags 0x0 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY16 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY17 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY18 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY19 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY20 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY21 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY22 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY23 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY24 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY25 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY26 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY27 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY28 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY29 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY30 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY31 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY32 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY33 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY34 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY35 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY36 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY37 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY38 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY39 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY40 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+dxcam outcomes:
+Device[0] Output[0]: Res:(1920, 1080) Rot:0 Primary:True
+
+   DX output 0 0 \\.\DISPLAY1 (1920, 1080) 0 ['Intel(R) UHD Graphics 630', True]
+REMOVE -> True in 31 ms
+===== AFTER REMOVE 1s
+SM: primary=1920x1080 virtual=(0,0) 1920x1080 monitors=1
+monitors: [((0, 0, 1920, 1080), True)]
+  dev \\.\DISPLAY1 | Intel(R) UHD Graphics 630 | flags 0x5 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      mon: ('\\\\.\\DISPLAY1\\Monitor0', 'Generic PnP Monitor', 'MONITOR\\NCP0036\\{4d36e96e-e325-11ce-bfc1-08002be10318}\\0001', '0x3')
+      cur: {'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0}
+  dev \\.\DISPLAY2 | Intel(R) UHD Graphics 630 | flags 0x0 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      cur: None
+  dev \\.\DISPLAY3 | Intel(R) UHD Graphics 630 | flags 0x0 | id PCI\VEN_8086&DEV_3E9B&SUBSYS_1AB11043&REV_00
+      cur: None
+  dev \\.\DISPLAY4 | NVIDIA GeForce GTX 1650 | flags 0x0 | id PCI\VEN_10DE&DEV_1F91&SUBSYS_1AB11043&REV_A1
+      cur: None
+  dev \\.\DISPLAY15 | Parsec Virtual Display Adapter | flags 0x0 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY16 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY17 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY18 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY19 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY20 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY21 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY22 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY23 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY24 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY25 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY26 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY27 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY28 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY29 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY30 | Parsec Virtual Display Adapter | flags 0x8000000 | id Root\Parsec\VDA
+      cur: None
+  dev \\.\DISPLAY31 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY32 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY33 | GameViewer Virtual Display Adapter | flagsOnly 1 instance of DXFactory is allowed.
+ 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY34 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY35 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY36 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY37 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY38 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY39 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+  dev \\.\DISPLAY40 | GameViewer Virtual Display Adapter | flags 0x0 | id Root\GameViewerIddDriver
+      cur: None
+dxcam outcomes:
+Device[0] Output[0]: Res:(1920, 1080) Rot:0 Primary:True
+
+   DX output 0 0 \\.\DISPLAY1 (1920, 1080) 0 ['Intel(R) UHD Graphics 630', True]

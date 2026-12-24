@@ -1,0 +1,46 @@
+[screen] 21:36:10.761 dpi awareness: per-monitor-v2 (primary=1920x1080 virtual=1920x1080)
+[screen] 21:36:10.765 driver opened (version raw=41)
+[screen] 21:36:10.775 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 21:36:10.777 ADD ok: index=0 (2 ms)
+[screen] 21:36:10.921 display keep-awake ON (ES_CONTINUOUS|ES_DISPLAY_REQUIRED|ES_SYSTEM_REQUIRED)
+[screen] 21:36:11.196 virtual display activated: \\.\DISPLAY15
+[screen] 21:36:11.935 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 21:36:12.299 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 21:36:12.329 capture thread started (dev=\\.\DISPLAY15)
+[screen] 21:36:12.329 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+[screen] 21:36:12.700 input busy: inject worker occupied, request rejected
+[screen] 21:36:14.205 capture thread exit
+[screen] 21:36:14.211 REMOVE display index=0 -> True
+[screen] 21:36:14.355 virtual display gone from OS: 144 ms
+[screen] 21:36:14.360 display keep-awake OFF (execution state restored to ES_CONTINUOUS)
+[screen] 21:36:14.389 stopped (ok)
+[screen] 21:36:14.703 driver opened (version raw=41)
+[screen] 21:36:14.732 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 21:36:14.817 display keep-awake ON (ES_CONTINUOUS|ES_DISPLAY_REQUIRED|ES_SYSTEM_REQUIRED)
+[screen] 21:36:17.212 ADD ok: index=0 (2479 ms)
+[screen] 21:36:17.619 virtual display activated: \\.\DISPLAY15
+[screen] 21:36:18.223 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 21:36:18.627 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 21:36:18.647 capture thread started (dev=\\.\DISPLAY15)
+[screen] 21:36:18.647 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+[screen] 21:36:18.677 input busy: inject worker occupied, request rejected
+[screen] 21:36:18.734 capture thread exit
+[screen] 21:36:20.220 REMOVE display index=0 -> True
+[screen] 21:36:20.367 virtual display gone from OS: 147 ms
+[screen] 21:36:20.398 display keep-awake OFF (execution state restored to ES_CONTINUOUS)
+[screen] 21:36:20.399 stopped (ok)
+[screen] 21:36:20.705 SendInput blocked 8327 ms -> input channel reset #1 (release both buttons)
+[screen] 21:36:20.730 driver opened (version raw=41)
+[screen] 21:36:20.794 baseline: primary=\\.\DISPLAY1 rect=(0, 0, 1920, 1080) mode={'w': 1920, 'h': 1080, 'hz': 120, 'bpp': 32, 'x': 0, 'y': 0, 'orient': 0} monitors=[((0, 0, 1920, 1080), True)] parsec_active=[]
+[screen] 21:36:20.882 display keep-awake ON (ES_CONTINUOUS|ES_DISPLAY_REQUIRED|ES_SYSTEM_REQUIRED)
+[screen] 21:36:23.214 ADD ok: index=0 (2420 ms)
+[screen] 21:36:23.642 virtual display activated: \\.\DISPLAY15
+[screen] 21:36:24.268 virtual display modes: 91 (has 1920x1200@60=True, 2560x1600@60=True, 1920x1080@60=True)
+[screen] 21:36:24.650 ChangeDisplaySettingsEx(\\.\DISPLAY15, 1920x1200@60 at 1920,0) -> 0
+[screen] 21:36:24.680 capture thread started (dev=\\.\DISPLAY15)
+[screen] 21:36:24.681 started: mode=1920x1200@60 rect=[1920, 0, 1920, 1200] dev=\\.\DISPLAY15 fallback=False
+[screen] 21:36:24.801 capture thread exit
+[screen] 21:36:26.215 REMOVE display index=0 -> True
+[screen] 21:36:26.384 virtual display gone from OS: 169 ms
+[screen] 21:36:26.412 display keep-awake OFF (execution state restored to ES_CONTINUOUS)
+[screen] 21:36:26.412 stopped (ok)

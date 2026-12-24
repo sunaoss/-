@@ -1,0 +1,16 @@
+0) 初始 status: ok=True active=True viewers=0
+1) start -> 200 active=True mode=1920x1200@60 in 0.01s
+2) 实时 /api/input（当前系统 SendInput 阻塞）
+   move #1 -> 200 {"ok":false,"error":"input busy"} in 12 ms
+   ping(卡死中) -> 200 in 2 ms {"ok": true, "t": 1798119272.3402464}
+   move #2 -> 200 {"ok":false,"error":"input busy"} in 19 ms
+   down    -> 200 {"ok":false,"error":"input busy"} in 2 ms
+   tap     -> 200 {"ok":false,"error":"input busy"} in 11 ms
+   bad-json(卡死中) -> None EXC TypeError('Object of type bytes is not JSON serializable') in 0 ms
+   status(卡死中) -> 200 active=True viewers=1 capturing=True in 1 ms
+3) 输入超时期间/之后 status: active=True viewers=1 capturing=True fps_actual=5 error=None
+   mjpeg 收帧: 29 帧, 跨度 5.75s, 4.87 fps（流未被输入卡死影响）
+4) stop -> 200 ok=True active=False viewers=0 in 0.17s
+5) 再次 start -> active=True in 4.25s
+   再次 stop  -> active=False in 1.82s
+6) 最终 status: {"ok": true, "supported": true, "driver_installed": true, "active": false, "width": 0, "height": 0, "fps": 0, "viewers": 0, "driver": "parsec-vdd", "mode": null, "error": null, "rect": null, "position_ok": null, "capturing": false, "fps_actual": 0, "fallback": false, "ts": 1798119282.629}
