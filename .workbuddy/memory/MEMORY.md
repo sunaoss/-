@@ -125,6 +125,7 @@
 - 朕已派**刑部**独立复验（脚本 `xing_` 前缀，须自己重跑不得只读工部结论）。当前朝局：工部待补回收逻辑、中书省待改 SPEC 三处+铁律三、门下省审议中、锦衣卫待命、刑部复验中。
 
 ### 23:19–23:26 铁律四/五 + TARGET_FPS=25 致命封顶（务必先看本节再动手）
+
 - **刑部复验六项全 PASS、0 FAIL**，锁版 `screen_bridge.py` **130,035B / 3010 行 / md5 `6ae6f7bce87406fd71f73c93d4f20ad1` / mtime 23:13:28**。此后**未经重新验收不得改此文件一字**。
 - **【致命】全局闸门 `TARGET_FPS = 25`**：`screen_bridge.py:92` =25、`:93` `TARGET_INTERVAL`=0.04、`:94` `ENC_BUDGET_MS`=40.0、节流 `:2041-2043` `stop_evt.wait(remain)` ⇒ **fps 硬上限 25**。锦衣卫与门下省独立发现，朕亲核；此前 SPEC v2 全部 60fps 指标不可达。
 - **【第三重灾难】`ENC_BUDGET_MS` 与 `TARGET_FPS` 代数绑定**：TARGET_FPS→60 ⇒ ENC_BUDGET_MS→16.67ms，而 high 档 enc 19.25~34ms ⇒ `_auto_adapt:1389` 连续 3 帧 over 立即降档、回升阈值 `:1411` 8.33ms 达不到 ⇒ **永久锁死 mid/low，画质无声跌落**。裁定：`ENC_BUDGET_MS` 必须与帧率解耦（依工部实测各档 enc_ms 分布定值）；`TARGET_FPS` 不得硬改 60，须动态目标 + CPU 保护（remain 恒<0 会取消 sleep，用户曾报电脑卡死/鼠标缓慢）。
@@ -133,3 +134,15 @@
 - **门下省封驳 SPEC v2 + 锦衣卫 11 项全采纳** → 中书省出 `SPEC_v3_副屏硬解与性能.md`（101,783B / 23:24）+ `CONTRACT_v2.md`（**中书省承办，团队无尚书省**）。CONTRACT v2 硬约束「只能增、不得改、不得删」。
 - **朕自我更正码流规格**：「无限 GOP」错，须 `IdrInterval=0`+`GopPicSize=120`+**`GopOptFlag=MFX_GOP_STRICT`**，样本与生产结构一致。Task #14 工部做 QSV 最小编码器（CPU NV12 输入、不接 DXGI）产出 `assets\selftest_1920x1200_60.h264`（1920×1200/Annex-B/High/无B帧/≥600帧/12000-15000kbps），**禁用外部下载码流**；失败须如实回报不得降格顶替。
 - **其余裁定**：丢帧恢复=「丢弃直到 IDR 实际产出并送达客户端」；type=6 改 `POST /api/screen/idr`；灰度默认 `dxcam`；优先级链 `dxgi 失败→降级 dxcam→两路均失败>5s→拆除`；`TCP_NODELAY` 仅服务端；`prefer-software:false` 证据不可靠须真实码流实测软解；**阶段一验收禁含任何 fps 指标**；工部改动3 四项并批整改（现在不动文件）；行号亲核：`copy`=`:1953`、`ascontiguousarray`=`:1955`、变化检测=`:1962-1966`，后续改「函数名+片段」定位。
+
+### Phase D：接手续做（2026-12-25，WorkBuddy 额度耗尽后）
+> 详细过程见 `.workbuddy\memory\2026-12-25.md`。以下只记**下次必须知道的结论**。
+
+- **用户新指示（推翻旧裁定，优先于 SPEC）**：①**不要手写 ctypes MFX 结构体**——用户原话「能在网上抄的可以抄」；②pip 装 PyAV 被否；③项目已上传 GitHub `sunaoss/-`（提交 `1c64f01`，253 文件）。
+- **电脑端硬编路线改判：用官方预编译 ffmpeg 的 `h264_nvenc`**（QSV 降备选）。理由：采集侧 dxcam 本来就把帧回读到 CPU，SPEC 里「QSV 与虚拟屏同适配器 ⇒ 零 staging」的优势在子路 A **拿不到**，NVENC/QSV 成本等价，NVENC 更成熟。实现 `monitor/h264_enc.py`（NV12 stdin → Annex-B stdout；`output=` 给路径则直落盘）。**注意 `-forced-idr` / `-no-scenecut` 是 NVENC 专属，QSV 传了会直接报错。**
+- **OpenCV 写 H.264 在此机不可行**：缺 `openh264-2.7.0-win64.dll`，`VideoWriter` 对 h264/avc1/X264 全部打不开。
+- **副屏稳定性已知故障**：VDD 虚拟屏掉线（`\\.\DISPLAY15 missing in OS`）会把采集线程卡死在 dxcam `grab` 里 ⇒ `start` 永远拒绝（`_reap_stale_capture` 回收不了 `unresponsive-external`），**唯一恢复手段是杀掉 8765 进程让看门狗重启**。
+- **新增端点**：`GET /api/screen/selftest`（+`/meta`）在 `monitor/selftest_feed.py`，经 `pc_ext._MODULE_NAMES` 注册（**不碰锁版 `screen_bridge.py`**）。
+- **`CONTRACT_v2.md` 已出（489 行，纯新增 9 项）+ §9 皇帝裁定 R1–R7**；`capture_thread` 字段裁定**删除**；自测资产定 **1200 帧/20s/约 30MB**。
+- **上传坑**：GitHub MCP `push_files` 只能推文本（二进制会写坏）；GCM 弹窗在本环境出不来；直连 `git push` 报 `Connection was reset`，**加 `-c http.version=HTTP/1.1 -c http.postBuffer=104857600` 才成功**。
+- **卡点**：BtbN 的 ffmpeg 包下载仅 **8.3KB/s**（130MB 下不完），`tablet\_tools\ffmpeg.zip` 是 970KB 残包（已 .gitignore）。**下一步必须先解决 ffmpeg 获取（换源/开代理）**，否则自测资产与阶段一都无法推进。
